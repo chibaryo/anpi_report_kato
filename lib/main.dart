@@ -13,7 +13,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_app_badger/flutter_app_badger.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'config/app_env.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -108,6 +108,9 @@ final notificationChannel = const MethodChannel('com.rabbitway.anpireport.stagin
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // ビルド時の設定を検証する（不正ならここで止まる。値はメッセージに出ない）
+  AppEnv.current; // ignore: unnecessary_statements
+
   await Firebase.initializeApp(
     options: currentFirebaseOptions(),
   );
@@ -116,9 +119,6 @@ Future<void> main() async {
 
   // Register background handler
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-
-  // Load dotenv file
-  await dotenv.load(fileName: ".env");
 
   await SecureStorageMigration().stripPasswordsIfNeeded();
 

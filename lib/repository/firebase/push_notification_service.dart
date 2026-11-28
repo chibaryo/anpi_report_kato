@@ -6,10 +6,10 @@ import 'package:auto_route/auto_route.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import '../../config/app_env.dart';
 
 //final pushNotifications = PushNotificationService();
-final String fcmVapidKey = dotenv.get('FIREBASE_FCM_VAPID_KEY'); //"eD8dzYgLNtF4HmmOB9OT3i7Y1G5wXyeeAn4unMBA";
+final String fcmVapidKey = AppEnv.current.fcmVapidKey;
 
 class PushNotificationService {
   // Singleton instance

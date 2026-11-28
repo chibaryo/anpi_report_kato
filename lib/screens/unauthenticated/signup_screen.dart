@@ -10,7 +10,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:custom_text_form_field_plus/custom_text_form_field_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import '../../config/app_env.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -44,7 +44,7 @@ class SignupScreen extends HookConsumerWidget {
     final sessionRepository = SessionRepository();
 
     final tFieldCompanyCodeController = useTextEditingController();
-    final String targetCompanyCode = dotenv.get('COMPANYAUTHCODE'); //"eD8dzYgLNtF4HmmOB9OT3i7Y1G5wXyeeAn4unMBA";
+    final String targetCompanyCode = AppEnv.current.companyAuthCode;
     // Provider
     final qrTextProvider = ref.watch(qrTextNotifierProvider);
     final isAlreadyQRAuthed = ref.watch(isAlreadyQRAuthenticatedNotifierProvider);

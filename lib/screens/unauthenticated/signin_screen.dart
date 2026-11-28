@@ -5,7 +5,7 @@ import 'package:anpi_report_flutter/providers/appStatus/isAlreadyQRAuthenticated
 import 'package:auto_route/auto_route.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import '../../config/app_env.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -270,8 +270,7 @@ class SigninScreen extends HookConsumerWidget {
         ref.watch(streamDeviceInfoNotifierProvider.notifier);
     final formKey = useMemoized(() => GlobalKey<FormBuilderState>());
 
-    final String targetCompanyCode = dotenv
-        .get('COMPANYAUTHCODE'); //"eD8dzYgLNtF4HmmOB9OT3i7Y1G5wXyeeAn4unMBA";
+    final String targetCompanyCode = AppEnv.current.companyAuthCode;
     final tFieldCompanyCodeController = useTextEditingController();
 
     // Provider
