@@ -8,7 +8,7 @@
 - 使われる側の値（`android/app/build.gradle`）: `namespace` と `applicationId` は `com.katoanpireport.flutter.app`。`versionCode`・`versionName` は `local.properties` の `flutter.versionCode/Name`（既定 1 / 1.0）。release は `key.properties` の署名。
 - 使われない側（`build.gradle.kts`）: `namespace`・`applicationId` は `com.katoanpireport.flutter.anpi_report_flutter`。release はデバッグ署名。Flutter 新規作成時の雛形の残りと見られる。
 - `android/app/src/main/kotlin/` には MainActivity が2つある。
-  - `com/example/anpi_report_ios/MainActivity.kt`: package は `com.katoanpireport.flutter.app`、`FlutterFragmentActivity`（**使われる方**。`local_auth` に必要）。
+  - `com/example/anpi_report_ios/MainActivity.kt`: package は `com.katoanpireport.flutter.app`、`FlutterFragmentActivity`（**使われる方**。pubspec に `local_auth` があり、生体認証には FragmentActivity が要る）。
   - `com/katoanpireport/flutter/anpi_report_flutter/MainActivity.kt`: `.kts` 側の雛形（`FlutterActivity`）。使われない。
 - `android/app/google-services.json` には両方の package（`...app` と `...anpi_report_flutter`）が入っている。project_id は `anpi-report-2024`。Android の google-services プラグインは `build.gradle` でコメントアウトされていて、Android の Firebase は Dart の `firebase_options.dart` で初期化される。
 
@@ -21,7 +21,7 @@
 - MethodChannel: `com.rabbitway.anpireport.staging.app/notification`（Dart は `lib/main.dart:106`、iOS は `AppDelegate.swift` のコメントアウトされた部分）。Kotlin 側に実装はない。
 - AndroidManifest: `android:label="加藤産商安否アプリ"` の直書き、`android:icon="@mipmap/launcher_icon"`。`default_notification_channel_id` は `build.gradle` の `resValue`（`my_channel_id`）。
 - 権限: USE_BIOMETRIC・CAMERA・ACCESS_FINE_LOCATION・READ_PHONE_STATE・READ_PRIVILEGED_PHONE_STATE・RECEIVE_BOOT_COMPLETED と、各社ランチャーのバッジ権限。
-- アイコン: `mipmap-*/launcher_icon.png`・`ic_launcher.png`、`mipmap-anydpi-v26/launcher_icon.xml`（K のみ。S・T には無い）。`flutter_launcher_icons` の元画像は `lib/assets/icon_Android.png`・`icon_iOS.png`。
+- アイコン: `mipmap-*/launcher_icon.png`・`ic_launcher.png`、`mipmap-anydpi-v26/launcher_icon.xml`（3社とも同じ）。`flutter_launcher_icons` の元画像は `lib/assets/icon_Android.png`・`icon_iOS.png`。
 
 ## 4. iOS
 - `AppDelegate.swift`: `FirebaseApp.configure()` を `didFinishLaunching` で呼ぶ（`GoogleService-Info.plist` が要る）。`didReceiveRemoteNotification` でバッジ加算と `pendingNotificationId` の保存。
@@ -40,7 +40,7 @@
 | pubspec version | 1.4.1+41 | 1.3.14+41 | 1.3.11+38 |
 | NSFaceIDUsageDescription | 無し | 有り | 有り |
 | `.kts` ファイル | 有り（未使用） | 無し | 無し |
-| Android の `res` 構成 | K だけ `mipmap-anydpi-v26/launcher_icon.xml` あり | — | — |
+| Android の `res` 全体 | 3社でファイルが完全に一致（`diff -rq` で差なし） | 同左 | 同左 |
 | ランチャーアイコンの画像 | 3社で同じ画像（`launcher_icon.png`・iOS の `Icon-App-60x60@3x.png` をバイト比較して一致） | 同左 | 同左 |
 
 - 3 社の Android は `applicationIdSuffix ".dev/.stg/.prod"` のコメントアウトされた flavor の雛形を持つ（使われていない）。
