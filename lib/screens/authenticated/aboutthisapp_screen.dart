@@ -4,6 +4,8 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../../providers/bottomnav/bottomnav_provider.dart';
+import '../../../config/app_env.dart';
+import '../../../config/companies.dart';
 import '../../router/app_router.dart';
 
 @RoutePage()
@@ -56,7 +58,7 @@ class AboutThisAppScreen extends HookConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text("アプリ名"),
-                        Text("加藤産商安否アプリ"),
+                        Text((AppEnv.current.flavor?.company ?? katosanshoConfig).displayName),
                       ],
                     ),
                   ),
