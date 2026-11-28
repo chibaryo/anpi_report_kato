@@ -1,0 +1,8 @@
+{
+  "APP_ENV": "development",
+  "APISRV_BASEURL": "https://example.invalid",
+  "COMPANYAUTHCODE": "dummy-company-code",
+  "ENABLE_NEON_DATA_API": "true",
+  "ENABLE_BETTER_AUTH_BRIDGE": "true",
+  "FIREBASE_FCM_VAPID_KEY": "dummy-vapid-key"
+}

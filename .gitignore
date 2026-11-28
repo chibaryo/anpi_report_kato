@@ -53,3 +53,7 @@ app.*.map.json
 docs/security/private/
 *.passwords.csv
 firestore-users-passwords*.csv
+
+# P5-02: ビルド時の設定。値入りの JSON は入れない（.example のダミーだけ入れる）
+config/*.json
+!config/*.json.example
