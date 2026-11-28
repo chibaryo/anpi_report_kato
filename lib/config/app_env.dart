@@ -7,6 +7,7 @@ library;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show appFlavor;
 
+import 'companies.dart' show kCompanies;
 import 'company_config.dart';
 
 /// 設定が不正なときの例外。メッセージにはキー名と理由だけを入れ、値は入れない。
@@ -55,6 +56,7 @@ class AppEnv {
   // --dart-define / --dart-define-from-file で渡される値（コンパイル時定数）。
   static const String _appEnv = String.fromEnvironment('APP_ENV');
   static const String _apiBaseUrl = String.fromEnvironment('APISRV_BASEURL');
+  static const String _companyId = String.fromEnvironment('COMPANY_ID');
   static const String _companyAuthCode = String.fromEnvironment('COMPANYAUTHCODE');
   static const String _enableNeon = String.fromEnvironment('ENABLE_NEON_DATA_API');
   static const String _enableBridge = String.fromEnvironment('ENABLE_BETTER_AUTH_BRIDGE');
@@ -66,6 +68,7 @@ class AppEnv {
     String appEnv = _appEnv,
     String apiBaseUrl = _apiBaseUrl,
     String companyAuthCode = _companyAuthCode,
+    String companyId = _companyId,
     String enableNeonDataApi = _enableNeon,
     String enableBetterAuthBridge = _enableBridge,
     String fcmVapidKey = _vapidKey,
@@ -83,9 +86,15 @@ class AppEnv {
       if (parsedFlavor.environment != environment) {
         throw const AppEnvException('APP_ENV と flavor の環境が一致しません');
       }
+      if (companyId != parsedFlavor.company.companyId) {
+        throw const AppEnvException('COMPANY_ID が未設定か、flavor の会社と一致しません');
+      }
     }
 
     _validateBaseUrl(apiBaseUrl, environment);
+    if (environment == AppEnvironment.dev) {
+      _rejectProdHostInDev(apiBaseUrl);
+    }
 
     return AppEnv._(
       environment: environment,
@@ -131,6 +140,18 @@ class AppEnv {
       }
       if (uri.host.toLowerCase().endsWith('.invalid')) {
         throw const AppEnvException('prod の APISRV_BASEURL がダミー値（.invalid）のままです');
+      }
+    }
+  }
+
+  /// dev で本番 API のホストを指していたら拒否する（値はメッセージに出さない）。
+  static void _rejectProdHostInDev(String raw) {
+    final host = Uri.parse(raw).host.toLowerCase();
+    for (final company in kCompanies) {
+      for (final prodHost in company.productionApiHosts) {
+        if (host == prodHost.toLowerCase()) {
+          throw const AppEnvException('dev の APISRV_BASEURL が本番 API のホストを指しています');
+        }
       }
     }
   }

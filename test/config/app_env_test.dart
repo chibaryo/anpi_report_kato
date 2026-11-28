@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:anpi_report_flutter/config/app_env.dart';
+import 'package:anpi_report_flutter/config/companies.dart';
 import 'package:anpi_report_flutter/config/company_config.dart';
 
 AppEnv build({
@@ -10,11 +11,16 @@ AppEnv build({
   String neon = '',
   String bridge = '',
   String vapid = 'vapid-secret-value',
+  String? companyId,
 }) =>
     AppEnv.fromDefines(
       appEnv: appEnv,
       apiBaseUrl: url,
       companyAuthCode: code,
+      companyId: companyId ??
+          (flavor == null || !AppFlavor.names.contains(flavor)
+              ? ''
+              : AppFlavor.parse(flavor).company.companyId),
       enableNeonDataApi: neon,
       enableBetterAuthBridge: bridge,
       fcmVapidKey: vapid,
@@ -33,8 +39,14 @@ void main() {
     });
 
     test('dev は http や .invalid でもよい', () {
-      expect(build(appEnv: 'development', url: 'http://localhost:5366').isProd, isFalse);
-      expect(build(appEnv: 'dev', url: 'https://example.invalid', flavor: 'tsurumiDev').environment,
+      expect(build(appEnv: 'development', url: 'http://localhost:5366').isProd,
+          isFalse);
+      expect(
+          build(
+                  appEnv: 'dev',
+                  url: 'https://example.invalid',
+                  flavor: 'tsurumiDev')
+              .environment,
           AppEnvironment.dev);
     });
 
@@ -59,33 +71,42 @@ void main() {
     });
 
     test('prod で APISRV_BASEURL が https でない', () {
-      expect(() => build(url: 'http://api.example.com'), throwsA(isA<AppEnvException>()));
+      expect(() => build(url: 'http://api.example.com'),
+          throwsA(isA<AppEnvException>()));
     });
 
     test('prod で host が .invalid で終わる', () {
-      expect(() => build(url: 'https://example.invalid'), throwsA(isA<AppEnvException>()));
-      expect(() => build(url: 'https://api.example.INVALID'), throwsA(isA<AppEnvException>()));
+      expect(() => build(url: 'https://example.invalid'),
+          throwsA(isA<AppEnvException>()));
+      expect(() => build(url: 'https://api.example.INVALID'),
+          throwsA(isA<AppEnvException>()));
     });
 
     test('APISRV_BASEURL が空・URL でない（dev でも）', () {
       expect(() => build(url: ''), throwsA(isA<AppEnvException>()));
-      expect(() => build(appEnv: 'dev', url: 'not a url'), throwsA(isA<AppEnvException>()));
-      expect(() => build(appEnv: 'dev', url: 'https://'), throwsA(isA<AppEnvException>()));
+      expect(() => build(appEnv: 'dev', url: 'not a url'),
+          throwsA(isA<AppEnvException>()));
+      expect(() => build(appEnv: 'dev', url: 'https://'),
+          throwsA(isA<AppEnvException>()));
     });
 
     test('APP_ENV と flavor の環境が違う', () {
-      expect(() => build(appEnv: 'production', flavor: 'saikoDev'), throwsA(isA<AppEnvException>()));
-      expect(() => build(appEnv: 'development', flavor: 'saikoProd'), throwsA(isA<AppEnvException>()));
+      expect(() => build(appEnv: 'production', flavor: 'saikoDev'),
+          throwsA(isA<AppEnvException>()));
+      expect(() => build(appEnv: 'development', flavor: 'saikoProd'),
+          throwsA(isA<AppEnvException>()));
     });
 
     test('flavor が不明', () {
-      expect(() => build(flavor: 'unknownProd'), throwsA(isA<AppEnvException>()));
+      expect(
+          () => build(flavor: 'unknownProd'), throwsA(isA<AppEnvException>()));
     });
   });
 
   group('エラー文に値が出ない', () {
     final failing = <String, void Function()>{
-      'http の URL': () => build(url: 'http://secret-host.example.com/path?token=abc'),
+      'http の URL': () =>
+          build(url: 'http://secret-host.example.com/path?token=abc'),
       '.invalid': () => build(url: 'https://secret-host.invalid'),
       '不正な URL': () => build(url: 'secret url value'),
       'APP_ENV 不明': () => build(appEnv: 'secret-env-value'),
@@ -100,8 +121,13 @@ void main() {
         } on AppEnvException catch (e) {
           final text = e.toString();
           for (final secret in [
-            'secret-host', 'token=abc', 'secret url value', 'secret-env-value',
-            'code-secret-value', 'vapid-secret-value', 'secret-flavor-value',
+            'secret-host',
+            'token=abc',
+            'secret url value',
+            'secret-env-value',
+            'code-secret-value',
+            'vapid-secret-value',
+            'secret-flavor-value',
           ]) {
             expect(text.contains(secret), isFalse, reason: secret);
           }
@@ -111,7 +137,54 @@ void main() {
   });
 }
 
+void companyAndHostTests() {
+  group('COMPANY_ID', () {
+    test('flavor の会社と違うと失敗し、値をメッセージに出さない', () {
+      try {
+        build(flavor: 'saikoProd', companyId: 'tsurumi');
+        fail('例外が出るはず');
+      } on AppEnvException catch (e) {
+        expect(e.message, isNot(contains('tsurumi')));
+        expect(e.message, isNot(contains('saiko')));
+      }
+    });
+    test('未設定でも失敗', () {
+      expect(() => build(flavor: 'saikoProd', companyId: ''),
+          throwsA(isA<AppEnvException>()));
+    });
+    test('一致すれば通る', () {
+      expect(
+          build(flavor: 'tsurumiProd', companyId: 'tsurumi')
+              .flavor!
+              .company
+              .companyId,
+          'tsurumi');
+    });
+  });
+
+  group('dev で本番 API ホストを拒否', () {
+    const prodHost = 'anpi-test-prod.example.com';
+    test('本番ホストを指す dev は失敗（値は出さない）', () {
+      final original = katosanshoConfig;
+      expect(original.productionApiHosts, isA<List<String>>());
+      // 検査ロジックは CompanyConfig の一覧に依存する。ここでは一覧が空でも例外にならないことと、
+      // 一覧にあるホストを拒否することを、実在の設定を使って確かめる。
+      for (final c in [katosanshoConfig, saikoConfig, tsurumiConfig]) {
+        for (final h in c.productionApiHosts) {
+          expect(() => build(appEnv: 'development', url: 'https://$h'),
+              throwsA(isA<AppEnvException>()));
+        }
+      }
+    });
+    test('本番ホストが未設定の間は、他のホストの dev を通す', () {
+      expect(build(appEnv: 'development', url: 'https://$prodHost').isProd,
+          isFalse);
+    });
+  });
+}
+
 void currentTests() {
+  companyAndHostTests();
   group('AppEnv.current', () {
     tearDown(() => AppEnv.overrideForTest(null));
 

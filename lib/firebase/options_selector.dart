@@ -1,8 +1,9 @@
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform, kIsWeb;
+    show TargetPlatform, defaultTargetPlatform, kIsWeb, visibleForTesting;
 import 'package:flutter/services.dart' show appFlavor;
 
+import '../config/app_env.dart';
 import '../config/companies.dart' show katosanshoConfig;
 import '../config/company_config.dart';
 import 'options_katosansho.dart';
@@ -58,12 +59,22 @@ FirebaseOptions firebaseOptionsFor(
   throw UnsupportedError('このプラットフォームの Firebase 設定はありません');
 }
 
-/// 今のビルドの flavor に対する設定。flavor 無しのビルド（これまでどおりの `flutter run`）は
-/// 加藤産商の prod として扱う（今までの挙動を変えない）。
+/// flavor 名と環境から、Firebase 設定の対象（会社 × 環境）を決める。
+/// flavor 無しは、prod のときだけ加藤産商の prod として扱う（今までの挙動を変えない）。
+/// flavor 無しの development ビルドは、本番の Firebase に落ちないよう拒否する。
+@visibleForTesting
+AppFlavor resolveFirebaseFlavor(String? name, AppEnvironment env) {
+  if (name == null || name.isEmpty) {
+    if (env == AppEnvironment.dev) {
+      throw UnsupportedError('flavor 無しの development ビルドは Firebase を初期化できません');
+    }
+    return const AppFlavor(katosanshoConfig, AppEnvironment.prod);
+  }
+  return AppFlavor.parse(name);
+}
+
+/// 今のビルドの flavor に対する設定。
 FirebaseOptions currentFirebaseOptions() {
-  final name = appFlavor;
-  final flavor = (name == null || name.isEmpty)
-      ? const AppFlavor(katosanshoConfig, AppEnvironment.prod)
-      : AppFlavor.parse(name);
+  final flavor = resolveFirebaseFlavor(appFlavor, AppEnv.current.environment);
   return firebaseOptionsFor(flavor.company, flavor.environment);
 }

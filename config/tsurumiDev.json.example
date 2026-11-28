@@ -1,5 +1,6 @@
 {
   "APP_ENV": "development",
+  "COMPANY_ID": "tsurumi",
   "APISRV_BASEURL": "https://example.invalid",
   "COMPANYAUTHCODE": "dummy-company-code",
   "ENABLE_NEON_DATA_API": "true",

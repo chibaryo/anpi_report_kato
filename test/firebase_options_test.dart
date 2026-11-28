@@ -91,4 +91,19 @@ void main() {
             platform: TargetPlatform.android, isWeb: true),
         throwsA(isA<UnsupportedError>()));
   });
+
+  group('resolveFirebaseFlavor', () {
+    test('flavor 無しの development は拒否（本番に落とさない）', () {
+      expect(() => resolveFirebaseFlavor(null, AppEnvironment.dev), throwsUnsupportedError);
+      expect(() => resolveFirebaseFlavor('', AppEnvironment.dev), throwsUnsupportedError);
+    });
+    test('flavor 無しの prod は加藤産商 prod', () {
+      final f = resolveFirebaseFlavor(null, AppEnvironment.prod);
+      expect(f.company.companyId, 'katosansho');
+      expect(f.environment, AppEnvironment.prod);
+    });
+    test('flavor ありはそのまま解釈', () {
+      expect(resolveFirebaseFlavor('saikoDev', AppEnvironment.dev).company.companyId, 'saiko');
+    });
+  });
 }

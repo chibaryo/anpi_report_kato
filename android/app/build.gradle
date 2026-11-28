@@ -119,7 +119,7 @@ android {
 
     buildTypes {
         release {
-            // 署名は下の applicationVariants.all で、会社の key-<company>.properties があるときだけ付ける
+            // 署名は上の signingConfigs と、productFlavors の company ごとの signingConfig（key-<company>.properties があるときだけ）で付ける
         }
     }
     dependencies {

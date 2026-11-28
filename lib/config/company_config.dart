@@ -59,6 +59,7 @@ class CompanyConfig {
     required this.departments,
     required this.officeLocations,
     required this.themeColor,
+    this.productionApiHosts = const [],
   });
 
   /// `katosansho`・`saiko`・`tsurumi`（K-Web の `NEXT_PUBLIC_COMPANY_ID` と同じ）。
@@ -75,6 +76,11 @@ class CompanyConfig {
 
   /// テーマ色（ARGB の整数）。今は3社とも `Colors.purple`（0xFF9C27B0）で挙動は変えない。
   final int themeColor;
+
+  /// 本番 API のホスト名（例: `anpi-saiko-web.vercel.app`。公開 URL で秘密ではない）。
+  /// dev ビルドがここを指すと起動時に拒否する。
+  /// 人間が値を入れる: コードから本番ホストを確定できないため、今は空（検査の仕組みだけ有効）。
+  final List<String> productionApiHosts;
 
   /// flavor の接頭辞（`katosansho` など。companyId と同じ）。
   String get flavorPrefix => companyId;
