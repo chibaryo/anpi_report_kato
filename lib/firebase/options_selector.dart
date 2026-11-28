@@ -63,8 +63,12 @@ FirebaseOptions firebaseOptionsFor(
 /// flavor 無しは、prod のときだけ加藤産商の prod として扱う（今までの挙動を変えない）。
 /// flavor 無しの development ビルドは、本番の Firebase に落ちないよう拒否する。
 @visibleForTesting
-AppFlavor resolveFirebaseFlavor(String? name, AppEnvironment env) {
+AppFlavor resolveFirebaseFlavor(String? name, AppEnvironment env, {String companyId = ''}) {
   if (name == null || name.isEmpty) {
+    // flavor 無しは COMPANY_ID=katosansho のときだけ加藤産商の Firebase を使う
+    if (companyId != katosanshoConfig.companyId) {
+      throw UnsupportedError('flavor 無しのビルドは COMPANY_ID=katosansho だけ使えます');
+    }
     if (env == AppEnvironment.dev) {
       throw UnsupportedError('flavor 無しの development ビルドは Firebase を初期化できません');
     }
@@ -75,6 +79,10 @@ AppFlavor resolveFirebaseFlavor(String? name, AppEnvironment env) {
 
 /// 今のビルドの flavor に対する設定。
 FirebaseOptions currentFirebaseOptions() {
-  final flavor = resolveFirebaseFlavor(appFlavor, AppEnv.current.environment);
+  final flavor = resolveFirebaseFlavor(
+    appFlavor,
+    AppEnv.current.environment,
+    companyId: const String.fromEnvironment('COMPANY_ID'),
+  );
   return firebaseOptionsFor(flavor.company, flavor.environment);
 }

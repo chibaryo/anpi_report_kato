@@ -89,6 +89,9 @@ class AppEnv {
       if (companyId != parsedFlavor.company.companyId) {
         throw const AppEnvException('COMPANY_ID が未設定か、flavor の会社と一致しません');
       }
+    } else if (companyId != 'katosansho') {
+      // flavor 無し（iOS は未対応）は加藤産商の Firebase に落ちるので、加藤産商だけ許す
+      throw const AppEnvException('flavor が無いビルドは COMPANY_ID=katosansho だけ使えます');
     }
 
     _validateBaseUrl(apiBaseUrl, environment);

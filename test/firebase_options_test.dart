@@ -94,11 +94,17 @@ void main() {
 
   group('resolveFirebaseFlavor', () {
     test('flavor 無しの development は拒否（本番に落とさない）', () {
-      expect(() => resolveFirebaseFlavor(null, AppEnvironment.dev), throwsUnsupportedError);
-      expect(() => resolveFirebaseFlavor('', AppEnvironment.dev), throwsUnsupportedError);
+      expect(() => resolveFirebaseFlavor(null, AppEnvironment.dev, companyId: 'katosansho'), throwsUnsupportedError);
+      expect(() => resolveFirebaseFlavor('', AppEnvironment.dev, companyId: 'katosansho'), throwsUnsupportedError);
+    });
+    test('flavor 無しは COMPANY_ID が katosansho 以外・未設定なら拒否', () {
+      for (final id in ['', 'saiko', 'tsurumi']) {
+        expect(() => resolveFirebaseFlavor(null, AppEnvironment.prod, companyId: id),
+            throwsUnsupportedError, reason: 'id=[$id]');
+      }
     });
     test('flavor 無しの prod は加藤産商 prod', () {
-      final f = resolveFirebaseFlavor(null, AppEnvironment.prod);
+      final f = resolveFirebaseFlavor(null, AppEnvironment.prod, companyId: 'katosansho');
       expect(f.company.companyId, 'katosansho');
       expect(f.environment, AppEnvironment.prod);
     });

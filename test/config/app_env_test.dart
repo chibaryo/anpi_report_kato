@@ -19,7 +19,7 @@ AppEnv build({
       companyAuthCode: code,
       companyId: companyId ??
           (flavor == null || !AppFlavor.names.contains(flavor)
-              ? ''
+              ? (flavor == null ? 'katosansho' : '')
               : AppFlavor.parse(flavor).company.companyId),
       enableNeonDataApi: neon,
       enableBetterAuthBridge: bridge,
@@ -50,7 +50,7 @@ void main() {
           AppEnvironment.dev);
     });
 
-    test('flavor が無ければ flavor の照合はしない（flutter test など）', () {
+    test('flavor が無ければ COMPANY_ID=katosansho だけ通る（flutter test など）', () {
       expect(build().flavor, isNull);
     });
 
@@ -151,6 +151,13 @@ void companyAndHostTests() {
     test('未設定でも失敗', () {
       expect(() => build(flavor: 'saikoProd', companyId: ''),
           throwsA(isA<AppEnvException>()));
+    });
+    test('flavor 無しは katosansho 以外・未設定を拒否', () {
+      for (final id in ['saiko', 'tsurumi', '', 'Katosansho']) {
+        expect(() => build(companyId: id), throwsA(isA<AppEnvException>()),
+            reason: 'id=[$id]');
+      }
+      expect(build(companyId: 'katosansho').flavor, isNull);
     });
     test('一致すれば通る', () {
       expect(

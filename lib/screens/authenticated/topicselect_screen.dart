@@ -9,6 +9,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../config/admin_topic_access.dart';
 import '../../config/app_env.dart';
 import '../../config/companies.dart';
 import '../../config/office_regions.dart';
@@ -83,7 +84,9 @@ class TopicSelectScreen extends HookConsumerWidget {
     final officeLocation = (moiProfile.value?.userAttr['officeLocation'] as num?)?.toInt();
     final officeTopics = regionTopicsForOffice(company.companyId, officeLocation);
 
-    final isAdmin = ((moiProfile.value?.userAttr['jobLevel'] as num?)?.toInt() ?? 0) >= 4;
+    // 管理者用トピックは K-Web と同じく access.role が admin / developer のときだけ（jobLevel は見ない）
+    final meAccess = neonMe?.asData?.value['access'];
+    final isAdmin = canSeeAdminTopic(meAccess is Map ? meAccess['role']?.toString() : null);
     final visibleTopics = <TopicType>[
       ...selectableRegionTopics,
       if (isAdmin) TopicType.candidateAdmOnly2025,
