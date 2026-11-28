@@ -9,8 +9,12 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../config/app_env.dart';
+import '../../config/companies.dart';
+import '../../config/office_regions.dart';
 import '../../entity/topictype.dart';
 import '../../models/profile.dart';
+import '../../models/server_topic.dart';
 import '../../providers/api/account_api_cache.dart';
 import '../../providers/api/me_api_provider.dart';
 import '../../providers/bottomnav/bottomnav_provider.dart';
@@ -33,6 +37,17 @@ const Map<String, String> _legacyStorageKeys = {
 String _storageKeyFor(TopicType t) => _legacyStorageKeys[t.topic] ?? '${t.topic}FlagStr';
 
 String _regionLabel(TopicType t) => t.displayName.replaceFirst('通知_', '');
+
+/// 旧キーの対応が無いトピックも `<topic>FlagStr` で端末に残す（既存と同じ規則）。
+String _storageKeyForTopic(String topic) => _legacyStorageKeys[topic] ?? '${topic}FlagStr';
+
+/// 画面に出す1行。
+class _Row {
+  const _Row(this.topic, this.label, this.on);
+  final String topic;
+  final String label;
+  final bool on;
+}
 
 @RoutePage()
 class TopicSelectScreen extends HookConsumerWidget {
@@ -58,14 +73,34 @@ class TopicSelectScreen extends HookConsumerWidget {
 
     final enabledTopics = useState<Set<String>>(<String>{});
     final busyTopic = useState<String?>(null);
+    // Neon のときのサーバーの一覧。null は読み込み中、loadFailed は取得失敗（旧来の固定一覧に戻す）
+    final serverTopics = useState<List<ServerTopic>?>(null);
+    final loadFailed = useState(false);
     const storage = FlutterSecureStorage();
     final meApi = MeApiRepository();
+
+    final company = AppEnv.current.flavor?.company ?? katosanshoConfig;
+    final officeLocation = (moiProfile.value?.userAttr['officeLocation'] as num?)?.toInt();
+    final officeTopics = regionTopicsForOffice(company.companyId, officeLocation);
 
     final isAdmin = ((moiProfile.value?.userAttr['jobLevel'] as num?)?.toInt() ?? 0) >= 4;
     final visibleTopics = <TopicType>[
       ...selectableRegionTopics,
       if (isAdmin) TopicType.candidateAdmOnly2025,
     ];
+
+    useEffect(() {
+      if (!neonEnabled) return () {};
+      var cancelled = false;
+      meApi.getTopics().then((list) {
+        if (!cancelled) serverTopics.value = list;
+      }).catchError((_) {
+        if (!cancelled) loadFailed.value = true;
+      });
+      return () {
+        cancelled = true;
+      };
+    }, [neonEnabled]);
 
     useEffect(() {
       if (neonEnabled) {
@@ -175,6 +210,37 @@ class TopicSelectScreen extends HookConsumerWidget {
       );
     }
 
+    // サーバーの一覧で切り替える（Neon）。FCM の購読もこの一覧のトピック名で行う。
+    Future<void> toggleServerTopic(String topic, bool value) async {
+      final current = serverTopics.value;
+      if (busyTopic.value != null || current == null) return;
+      busyTopic.value = topic;
+      final messaging = FirebaseMessaging.instance;
+      try {
+        if (value) {
+          await messaging.subscribeToTopic(topic);
+        } else {
+          await messaging.unsubscribeFromTopic(topic);
+        }
+        await storage.write(key: _storageKeyForTopic(topic), value: value ? 'on' : 'off');
+        final selected = <String>{
+          for (final t in current)
+            if (t.subscribed && !t.locked && t.topic != topic) t.topic,
+          if (value) topic,
+        };
+        serverTopics.value = await meApi.putTopics(selected);
+        invalidateAccountApiProviders(ref);
+      } catch (_) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('設定の保存に失敗しました。通信状況を確認してください。')),
+          );
+        }
+      } finally {
+        busyTopic.value = null;
+      }
+    }
+
     Future<void> toggleTopic(TopicType t, bool value) async {
       if (busyTopic.value != null) return;
       busyTopic.value = t.topic;
@@ -201,6 +267,17 @@ class TopicSelectScreen extends HookConsumerWidget {
         busyTopic.value = null;
       }
     }
+
+    final useServerList = neonEnabled && !loadFailed.value;
+    final loadingServerList = useServerList && serverTopics.value == null;
+    final rows = <_Row>[
+      if (useServerList)
+        for (final t in serverTopics.value ?? const <ServerTopic>[])
+          if (!t.locked) _Row(t.topic, t.label, t.subscribed)
+      else
+        for (final t in visibleTopics)
+          _Row(t.topic, _regionLabel(t), enabledTopics.value.contains(t.topic)),
+    ];
 
     return Scaffold(
       appBar: AppBar(
@@ -231,11 +308,38 @@ class TopicSelectScreen extends HookConsumerWidget {
             trailing: Text('常に受信', style: TextStyle(color: Colors.black54)),
           ),
           const Divider(height: 1),
-          for (final t in visibleTopics)
+          if (loadingServerList)
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          for (final r in rows)
             SwitchListTile(
-              title: Text(_regionLabel(t)),
-              value: enabledTopics.value.contains(t.topic),
-              onChanged: busyTopic.value == null ? (value) => toggleTopic(t, value) : null,
+              title: Row(
+                children: [
+                  Flexible(child: Text(r.label)),
+                  if (officeTopics.contains(r.topic))
+                    const Padding(
+                      padding: EdgeInsets.only(left: 8),
+                      child: Chip(
+                        label: Text('勤務地', style: TextStyle(fontSize: 11)),
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                      ),
+                    ),
+                ],
+              ),
+              value: r.on,
+              onChanged: busyTopic.value == null
+                  ? (value) {
+                      if (useServerList) {
+                        toggleServerTopic(r.topic, value);
+                      } else {
+                        final t = visibleTopics.firstWhere((x) => x.topic == r.topic);
+                        toggleTopic(t, value);
+                      }
+                    }
+                  : null,
             ),
         ],
       ),

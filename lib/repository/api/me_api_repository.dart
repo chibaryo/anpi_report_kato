@@ -1,3 +1,4 @@
+import '../../models/server_topic.dart';
 import 'app_api_client.dart';
 import '../betterauth/session_repository.dart';
 
@@ -22,6 +23,23 @@ class MeApiRepository {
   Future<Map<String, dynamic>> getMe() async {
     await _ensureAuth();
     return _apiClient.getJson('/api/app/me');
+  }
+
+  /// サーバーの通知トピック一覧（`GET /api/app/me/topics`）。
+  Future<List<ServerTopic>> getTopics() async {
+    await _ensureAuth();
+    final json = await _apiClient.getJson('/api/app/me/topics');
+    return ServerTopic.listFromJson(json);
+  }
+
+  /// 購読するトピックを丸ごと置き換える（`PUT /api/app/me/topics`）。
+  /// notice_all はサーバーが常に足す。
+  Future<List<ServerTopic>> putTopics(Iterable<String> topics) async {
+    await _ensureAuth();
+    final json = await _apiClient.putJson('/api/app/me/topics', {
+      'topics': topics.toList(),
+    });
+    return ServerTopic.listFromJson(json);
   }
 
   Future<Map<String, dynamic>> patchProfile({

@@ -65,6 +65,19 @@ class AppApiClient {
     return _decode(response);
   }
 
+  Future<Map<String, dynamic>> putJson(
+    String path,
+    Map<String, dynamic> body, {
+    bool auth = true,
+  }) async {
+    final response = await _httpClient.put(
+      _uri(path),
+      headers: _headers(auth: auth),
+      body: jsonEncode(body),
+    );
+    return _decode(response);
+  }
+
   Future<Map<String, dynamic>> deleteJson(
     String path,
     Map<String, dynamic> body,
