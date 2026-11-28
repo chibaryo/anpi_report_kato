@@ -1,16 +1,15 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../../config/app_env.dart';
 import '../../router/app_router.dart';
 
 class NoAuthGuard extends AutoRouteGuard {
   static const _storage = FlutterSecureStorage();
 
   bool get _neonEnabled {
-    final raw = dotenv.maybeGet('ENABLE_NEON_DATA_API') ?? 'false';
-    return raw.toLowerCase() == 'true' || raw == '1';
+    return AppEnv.current.enableNeonDataApi;
   }
 
   @override

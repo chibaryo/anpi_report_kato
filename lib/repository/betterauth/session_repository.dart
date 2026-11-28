@@ -1,6 +1,6 @@
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../../config/app_env.dart';
 import '../api/app_api_client.dart';
 import 'better_auth_repo.dart';
 
@@ -38,8 +38,7 @@ class SessionRepository {
   final AppApiClient _apiClient;
 
   static bool get isNeonDataEnabled {
-    final raw = dotenv.maybeGet('ENABLE_NEON_DATA_API') ?? 'false';
-    return raw.toLowerCase() == 'true' || raw == '1';
+    return AppEnv.current.enableNeonDataApi;
   }
 
   static bool get isBridgeEnabled => BetterAuthRepository.isBridgeEnabled;

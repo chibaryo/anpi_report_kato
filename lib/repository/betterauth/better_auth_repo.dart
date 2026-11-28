@@ -1,9 +1,10 @@
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+
+import '../../config/app_env.dart';
 
 const _bearerStorageKey = 'betterAuthBearerToken';
 const _emailStorageKey = 'betterAuthUserEmail';
@@ -22,12 +23,11 @@ class BetterAuthRepository {
   final http.Client _httpClient;
 
   static bool get isBridgeEnabled {
-    final raw = dotenv.maybeGet('ENABLE_BETTER_AUTH_BRIDGE') ?? 'false';
-    return raw.toLowerCase() == 'true' || raw == '1';
+    return AppEnv.current.enableBetterAuthBridge;
   }
 
   Uri _apiUri(String path) {
-    final base = dotenv.get('APISRV_BASEURL');
+    final base = AppEnv.current.apiBaseUrl;
     return Uri.parse(base).replace(path: path);
   }
 

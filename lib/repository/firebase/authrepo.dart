@@ -1,12 +1,12 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import '../../config/app_env.dart';
 
 import '../betterauth/better_auth_repo.dart';
 import '../betterauth/session_repository.dart';
 
-final String apiSrvBaseUrl = dotenv.get('APISRV_BASEURL');
+final String apiSrvBaseUrl = AppEnv.current.apiBaseUrl;
 
 class AuthService {
   final _firebaseAuth = FirebaseAuth.instance;

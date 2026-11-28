@@ -4,6 +4,7 @@
 /// 入れるのは `.example` のダミーだけ）。エラー文には**設定の値を出さない**（キー名と理由だけ）。
 library;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show appFlavor;
 
 import 'company_config.dart';
@@ -40,6 +41,16 @@ class AppEnv {
   final AppFlavor? flavor;
 
   bool get isProd => environment == AppEnvironment.prod;
+
+  static AppEnv? _current;
+
+  /// アプリ全体で使う設定。初回に [AppEnv.fromDefines] で作る（違反は例外）。
+  /// main が起動時に検証する。テストでは [overrideForTest] で差し替える。
+  static AppEnv get current => _current ??= AppEnv.fromDefines();
+
+  /// テスト用。null を渡すと元に戻す。
+  @visibleForTesting
+  static void overrideForTest(AppEnv? value) => _current = value;
 
   // --dart-define / --dart-define-from-file で渡される値（コンパイル時定数）。
   static const String _appEnv = String.fromEnvironment('APP_ENV');

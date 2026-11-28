@@ -22,6 +22,7 @@ AppEnv build({
     );
 
 void main() {
+  currentTests();
   group('正常系', () {
     test('prod: https のホスト', () {
       final e = build(flavor: 'saikoProd');
@@ -106,6 +107,20 @@ void main() {
           }
         }
       });
+    });
+  });
+}
+
+void currentTests() {
+  group('AppEnv.current', () {
+    tearDown(() => AppEnv.overrideForTest(null));
+
+    test('overrideForTest で差し替えた値を返す', () {
+      final env = build(neon: 'true', bridge: '1');
+      AppEnv.overrideForTest(env);
+      expect(AppEnv.current.enableNeonDataApi, isTrue);
+      expect(AppEnv.current.enableBetterAuthBridge, isTrue);
+      expect(AppEnv.current.apiBaseUrl, 'https://api.example.com');
     });
   });
 }

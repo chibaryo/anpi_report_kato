@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import '../../config/app_env.dart';
 import 'package:http/http.dart' as http;
 
 class AppApiClient {
@@ -13,7 +13,7 @@ class AppApiClient {
   String? bearerToken;
 
   Uri _uri(String path, [Map<String, String>? query]) {
-    final base = dotenv.get('APISRV_BASEURL');
+    final base = AppEnv.current.apiBaseUrl;
     return Uri.parse(base).replace(path: path, queryParameters: query);
   }
 
