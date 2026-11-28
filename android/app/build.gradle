@@ -48,18 +48,29 @@ android {
         main.java.srcDirs += 'src/main/kotlin'
     }
 
+    // release の署名: android/key-<company>.properties があるときだけ設定する（鍵そのものはリポジトリに入れない）。
+    // 加藤産商だけは、従来の android/key.properties も使える（今の配布手順を壊さない）。
     signingConfigs {
-        release {
-            keyAlias keystoreProperties['keyAlias']
-            keyPassword keystoreProperties['keyPassword']
-            storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
-            storePassword keystoreProperties['storePassword']
+        ["katosansho", "saiko", "tsurumi"].each { company ->
+            def props = new Properties()
+            def f = rootProject.file("key-${company}.properties")
+            if (!f.exists() && company == "katosansho") {
+                f = keystorePropertiesFile
+            }
+            if (f.exists()) {
+                f.withInputStream { props.load(it) }
+                create(company) {
+                    keyAlias props['keyAlias']
+                    keyPassword props['keyPassword']
+                    storeFile props['storeFile'] ? file(props['storeFile']) : null
+                    storePassword props['storePassword']
+                }
+            }
         }
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId "com.katoanpireport.flutter.app"
+        // ストアのIDは productFlavors（company 軸）で決める
         // You can update the following values to match your application needs.
         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-gradle-build-configuration.
         minSdkVersion flutter.minSdkVersion // flutter.minSdkVersion
@@ -70,34 +81,45 @@ android {
         resValue "string", "default_notification_channel_id", "my_channel_id"
     }
 
-    // Build flavorを設定している場合
-/*    flavorDimensions "default"
+    // flavor は「会社 × 環境」。Flutter の --flavor は katosanshoProd・katosanshoDev・saikoProd・saikoDev・tsurumiProd・tsurumiDev。
+    // prod の applicationId は各ストアの本番の ID。変えない（test/store_ids_test.dart が固定）。
+    // 署名は company 軸で付ける（debug ビルドは debug 署名のまま。release だけ会社の鍵＝key-<company>.properties があるときだけ）。
+    // dev は prod に ".dev" を付ける。アプリ名（app_name）は androidComponents で決める（下）。
+    flavorDimensions "company", "env"
     productFlavors {
-
-        develop {
-            dimension "default"
+        katosansho {
+            dimension "company"
+            applicationId "com.katoanpireport.flutter.app"
+            if (signingConfigs.findByName("katosansho") != null) {
+                signingConfig signingConfigs.katosansho
+            }
+        }
+        saiko {
+            dimension "company"
+            applicationId "com.saiko.flutter.anpi.app"
+            if (signingConfigs.findByName("saiko") != null) {
+                signingConfig signingConfigs.saiko
+            }
+        }
+        tsurumi {
+            dimension "company"
+            applicationId "com.tsurumi.flutter.anpi.app"
+            if (signingConfigs.findByName("tsurumi") != null) {
+                signingConfig signingConfigs.tsurumi
+            }
+        }
+        prod {
+            dimension "env"
+        }
+        dev {
+            dimension "env"
             applicationIdSuffix ".dev"
-            //applicationId "com.katoanpireport.flutter.app"
-        }
- 
-        staging {
-            dimension "default"
-            applicationIdSuffix ".stg"
-            //applicationId "com.hoge.fuga.staging"
-        }
-
-        production {
-            dimension "default"
-            applicationIdSuffix ".prod"
-            //applicationId "com.hoge.fuga"
         }
     }
-*/
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig signingConfigs.release
+            // 署名は下の applicationVariants.all で、会社の key-<company>.properties があるときだけ付ける
         }
     }
     dependencies {
@@ -113,13 +135,24 @@ flutter {
     source '../..'
 }
 
-//dependencies {}
-configurations.all {
-    resolutionStrategy {
-        eachDependency {
-            if ((requested.group == "org.jetbrains.kotlin") && (requested.name.startsWith("kotlin-stdlib"))) {
-                useVersion("1.8.0")
-            }
+// 会社ごとのアプリ名（dev は「【開発】」付き）。AndroidManifest の label は @string/app_name。
+def appNames = [
+    katosansho: "加藤産商安否アプリ",
+    saiko     : "埼光ゴム安否アプリ",
+    tsurumi   : "鶴見化学安否アプリ",
+]
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def company = variant.productFlavors.find { it.first == "company" }?.second
+        def env = variant.productFlavors.find { it.first == "env" }?.second
+        def baseName = appNames[company]
+        if (baseName != null) {
+            def name = (env == "dev") ? "【開発】" + baseName : baseName
+            variant.resValues.put(
+                variant.makeResValueKey("string", "app_name"),
+                new com.android.build.api.variant.ResValue(name, null)
+            )
         }
     }
 }
