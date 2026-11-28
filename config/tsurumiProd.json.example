@@ -4,5 +4,10 @@
   "COMPANYAUTHCODE": "dummy-company-code",
   "ENABLE_NEON_DATA_API": "true",
   "ENABLE_BETTER_AUTH_BRIDGE": "true",
-  "FIREBASE_FCM_VAPID_KEY": "dummy-vapid-key"
+  "FIREBASE_FCM_VAPID_KEY": "dummy-vapid-key",
+  "FIREBASE_ANDROID_API_KEY": "dummy-android-api-key",
+  "FIREBASE_ANDROID_APP_ID": "dummy-android-app-id",
+  "FIREBASE_IOS_API_KEY": "dummy-ios-api-key",
+  "FIREBASE_IOS_APP_ID": "dummy-ios-app-id",
+  "FIREBASE_MESSAGING_SENDER_ID": "dummy-sender-id"
 }
