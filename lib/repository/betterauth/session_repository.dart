@@ -1,3 +1,7 @@
+import 'dart:io';
+
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../config/app_env.dart';
@@ -27,12 +31,33 @@ class BetterAuthSession {
   final String? legacyFirebaseUid;
 }
 
+/// 端末の識別（登録時と同じ udid / platform）。
+typedef DeviceIdentity = ({String udid, String platform});
+
+/// 登録時（signin_screen / topicselect_screen）と同じ規則で端末識別を得る。
+Future<DeviceIdentity> currentDeviceIdentity() async {
+  var udid = 'unknown';
+  try {
+    final deviceInfo = DeviceInfoPlugin();
+    if (Platform.isAndroid) {
+      udid = (await deviceInfo.androidInfo).id;
+    } else if (Platform.isIOS) {
+      udid = (await deviceInfo.iosInfo).identifierForVendor ?? 'unknown';
+    }
+  } catch (_) {}
+  return (udid: udid, platform: Platform.isIOS ? 'ios' : 'android');
+}
+
 class SessionRepository {
   SessionRepository({
     FlutterSecureStorage? storage,
     AppApiClient? apiClient,
+    Future<DeviceIdentity> Function()? deviceIdentity,
   })  : _storage = storage ?? const FlutterSecureStorage(),
-        _apiClient = apiClient ?? AppApiClient();
+        _apiClient = apiClient ?? AppApiClient(),
+        _deviceIdentity = deviceIdentity ?? currentDeviceIdentity;
+
+  final Future<DeviceIdentity> Function() _deviceIdentity;
 
   final FlutterSecureStorage _storage;
   final AppApiClient _apiClient;
@@ -156,6 +181,18 @@ class SessionRepository {
   Future<void> signOut() async {
     final stored = await readStoredSession();
     if (stored != null) {
+      // セッションを捨てる前に、この端末の登録を失効させる（引き継ぎ先に通知を残さない）。
+      // 失敗してもログアウトは止めない。トークンはログに出さない。
+      try {
+        final device = await _deviceIdentity();
+        _apiClient.bearerToken = stored.bearerToken;
+        await _apiClient.deleteJson('/api/app/devices', {
+          'udid': device.udid,
+          'platform': device.platform,
+        });
+      } catch (e) {
+        debugPrint('device unregister failed: ${e.runtimeType}');
+      }
       try {
         await _apiClient.postJson('/api/auth/sign-out', {});
       } catch (_) {
