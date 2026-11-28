@@ -171,19 +171,42 @@ void companyAndHostTests() {
 
   group('dev で本番 API ホストを拒否', () {
     const prodHost = 'anpi-test-prod.example.com';
-    test('本番ホストを指す dev は失敗（値は出さない）', () {
-      final original = katosanshoConfig;
-      expect(original.productionApiHosts, isA<List<String>>());
-      // 検査ロジックは CompanyConfig の一覧に依存する。ここでは一覧が空でも例外にならないことと、
-      // 一覧にあるホストを拒否することを、実在の設定を使って確かめる。
-      for (final c in [katosanshoConfig, saikoConfig, tsurumiConfig]) {
-        for (final h in c.productionApiHosts) {
-          expect(() => build(appEnv: 'development', url: 'https://$h'),
-              throwsA(isA<AppEnvException>()));
+    const hosts = [
+      'anpi-katosansho-web.vercel.app',
+      'anpi-saiko-web.vercel.app',
+      'anpi-tsurumi-web.vercel.app',
+    ];
+    test('各社の本番ホストが設定されている', () {
+      expect(katosanshoConfig.productionApiHosts, ['anpi-katosansho-web.vercel.app']);
+      expect(saikoConfig.productionApiHosts, ['anpi-saiko-web.vercel.app']);
+      expect(tsurumiConfig.productionApiHosts, ['anpi-tsurumi-web.vercel.app']);
+    });
+    test('どの会社の dev も3つの本番ホストすべてを拒否する', () {
+      for (final flavor in ['katosanshoDev', 'saikoDev', 'tsurumiDev']) {
+        final id = flavor.replaceAll('Dev', '');
+        for (final h in hosts) {
+          expect(
+              () => build(
+                  flavor: flavor,
+                  companyId: id,
+                  appEnv: 'development',
+                  url: 'https://$h'),
+              throwsA(isA<AppEnvException>()),
+              reason: '$flavor / $h');
         }
       }
     });
-    test('本番ホストが未設定の間は、他のホストの dev を通す', () {
+    test('prod は自社ホストを受け入れる', () {
+      for (final id in ['katosansho', 'saiko', 'tsurumi']) {
+        final env = build(
+            flavor: '${id}Prod',
+            companyId: id,
+            appEnv: 'production',
+            url: 'https://anpi-$id-web.vercel.app');
+        expect(env.isProd, isTrue, reason: id);
+      }
+    });
+    test('本番ホスト以外の dev は通す', () {
       expect(build(appEnv: 'development', url: 'https://$prodHost').isProd,
           isFalse);
     });

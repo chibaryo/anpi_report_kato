@@ -78,8 +78,7 @@ class CompanyConfig {
   final int themeColor;
 
   /// 本番 API のホスト名（例: `anpi-saiko-web.vercel.app`。公開 URL で秘密ではない）。
-  /// dev ビルドがここを指すと起動時に拒否する。
-  /// 人間が値を入れる: コードから本番ホストを確定できないため、今は空（検査の仕組みだけ有効）。
+  /// dev ビルドは「全社分の和集合」を拒否する（どの会社の dev も本番 API に触れない）。
   final List<String> productionApiHosts;
 
   /// flavor の接頭辞（`katosansho` など。companyId と同じ）。

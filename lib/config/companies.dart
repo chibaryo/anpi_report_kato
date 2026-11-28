@@ -9,6 +9,7 @@ const int _kPurple = 0xFF9C27B0;
 
 const CompanyConfig katosanshoConfig = CompanyConfig(
   companyId: 'katosansho',
+  productionApiHosts: ['anpi-katosansho-web.vercel.app'],
   displayName: '加藤産商安否アプリ',
   legalName: '加藤産商株式会社',
   themeColor: _kPurple,
@@ -46,6 +47,7 @@ const CompanyConfig katosanshoConfig = CompanyConfig(
 
 const CompanyConfig saikoConfig = CompanyConfig(
   companyId: 'saiko',
+  productionApiHosts: ['anpi-saiko-web.vercel.app'],
   displayName: '埼光ゴム安否アプリ',
   legalName: '埼光ゴム株式会社',
   themeColor: _kPurple,
@@ -78,6 +80,7 @@ const CompanyConfig saikoConfig = CompanyConfig(
 
 const CompanyConfig tsurumiConfig = CompanyConfig(
   companyId: 'tsurumi',
+  productionApiHosts: ['anpi-tsurumi-web.vercel.app'],
   displayName: '鶴見化学安否アプリ',
   legalName: '鶴見化学株式会社',
   themeColor: _kPurple,

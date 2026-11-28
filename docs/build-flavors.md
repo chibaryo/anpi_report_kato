@@ -30,7 +30,7 @@ cp config/katosanshoProd.json.example config/katosanshoProd.json
 |---|---|
 | `APP_ENV` | `production` または `development`（flavor の環境と合わせる） |
 | `COMPANY_ID` | `katosansho`・`saiko`・`tsurumi`（flavor の会社と違うと起動時エラー） |
-| `APISRV_BASEURL` | API のホスト（`https://…`）。prod で https でない・`.invalid` は起動時エラー。dev で本番ホストは拒否（`CompanyConfig.productionApiHosts`） |
+| `APISRV_BASEURL` | API のホスト（`https://…`）。prod で https でない・`.invalid` は起動時エラー。dev は3社すべての本番ホストを拒否（`CompanyConfig.productionApiHosts`） |
 | `COMPANYAUTHCODE` | 会社コード（秘密。ファイルに書き、コードやドキュメントに書かない） |
 | `ENABLE_NEON_DATA_API` | `true` で Neon の API を使う |
 | `ENABLE_BETTER_AUTH_BRIDGE` | `true` で Better Auth のブリッジを使う |
