@@ -58,7 +58,6 @@ dependencies:
   uuid:
   excel:
   dropdown_button2:
-  firebase_admin:
   flutter_dotenv:
   timeago:
   flutter_datetime_picker_plus:
