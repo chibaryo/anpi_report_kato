@@ -83,8 +83,8 @@ abstract mixin class $UserReportCopyWith<$Res> {
   $Res call(
       {String uid,
       String notificationId,
-      @DocumentReferenceConverter() DocumentReference<Object?> userRef,
-      @DocumentReferenceConverter() DocumentReference<Object?> profileRef,
+      @DocumentReferenceConverter() DocumentReference userRef,
+      @DocumentReferenceConverter() DocumentReference profileRef,
       Map<String, dynamic> reportContents,
       @TimestampConverter() DateTime? createdAt,
       @TimestampConverter() DateTime? updatedAt});
@@ -120,13 +120,13 @@ class _$UserReportCopyWithImpl<$Res> implements $UserReportCopyWith<$Res> {
           : notificationId // ignore: cast_nullable_to_non_nullable
               as String,
       userRef: null == userRef
-          ? _self.userRef!
+          ? _self.userRef
           : userRef // ignore: cast_nullable_to_non_nullable
-              as DocumentReference<Object?>,
+              as DocumentReference,
       profileRef: null == profileRef
-          ? _self.profileRef!
+          ? _self.profileRef
           : profileRef // ignore: cast_nullable_to_non_nullable
-              as DocumentReference<Object?>,
+              as DocumentReference,
       reportContents: null == reportContents
           ? _self.reportContents
           : reportContents // ignore: cast_nullable_to_non_nullable
@@ -166,10 +166,10 @@ class _UserReport implements UserReport {
   final String notificationId;
   @override
   @DocumentReferenceConverter()
-  final DocumentReference<Object?> userRef;
+  final DocumentReference userRef;
   @override
   @DocumentReferenceConverter()
-  final DocumentReference<Object?> profileRef;
+  final DocumentReference profileRef;
   final Map<String, dynamic> _reportContents;
   @override
   @JsonKey()
@@ -249,8 +249,8 @@ abstract mixin class _$UserReportCopyWith<$Res>
   $Res call(
       {String uid,
       String notificationId,
-      @DocumentReferenceConverter() DocumentReference<Object?> userRef,
-      @DocumentReferenceConverter() DocumentReference<Object?> profileRef,
+      @DocumentReferenceConverter() DocumentReference userRef,
+      @DocumentReferenceConverter() DocumentReference profileRef,
       Map<String, dynamic> reportContents,
       @TimestampConverter() DateTime? createdAt,
       @TimestampConverter() DateTime? updatedAt});
@@ -288,11 +288,11 @@ class __$UserReportCopyWithImpl<$Res> implements _$UserReportCopyWith<$Res> {
       userRef: null == userRef
           ? _self.userRef
           : userRef // ignore: cast_nullable_to_non_nullable
-              as DocumentReference<Object?>,
+              as DocumentReference,
       profileRef: null == profileRef
           ? _self.profileRef
           : profileRef // ignore: cast_nullable_to_non_nullable
-              as DocumentReference<Object?>,
+              as DocumentReference,
       reportContents: null == reportContents
           ? _self._reportContents
           : reportContents // ignore: cast_nullable_to_non_nullable

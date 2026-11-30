@@ -128,6 +128,16 @@ class EditReportRouteArgs {
   String toString() {
     return 'EditReportRouteArgs{key: $key, notificationId: $notificationId}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! EditReportRouteArgs) return false;
+    return key == other.key && notificationId == other.notificationId;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ notificationId.hashCode;
 }
 
 /// generated route for
@@ -165,6 +175,16 @@ class NotiAdminDetailsRouteArgs {
   String toString() {
     return 'NotiAdminDetailsRouteArgs{key: $key, notiId: $notiId}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! NotiAdminDetailsRouteArgs) return false;
+    return key == other.key && notiId == other.notiId;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ notiId.hashCode;
 }
 
 /// generated route for
@@ -253,6 +273,16 @@ class PostEnqueteRouteArgs {
   String toString() {
     return 'PostEnqueteRouteArgs{key: $key, notificationId: $notificationId}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! PostEnqueteRouteArgs) return false;
+    return key == other.key && notificationId == other.notificationId;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ notificationId.hashCode;
 }
 
 /// generated route for

@@ -63,7 +63,7 @@ dependencies:
   flutter_launcher_icons: ^0.14.3
   app_settings: ^5.2.0
   flutter_secure_storage: ^9.2.4
-  auto_route: ^10.0.0 # ^9.3.0+1 # ^8.3.0
+  auto_route: ^10.3.0 # ^9.3.0+1 # ^8.3.0
   webview_flutter: ^4.14.1
   firestore_cache: ^2.16.4
   sqflite: ^2.4.2
@@ -75,8 +75,8 @@ dev_dependencies:
     sdk: flutter
   build_runner: ^2.4.15
   riverpod_generator: ^2.6.5
-  freezed: ^3.0.2
-  json_serializable: ^6.9.4
+  freezed: ^3.0.6
+  json_serializable: ^6.9.5
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is

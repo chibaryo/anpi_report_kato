@@ -7,7 +7,7 @@ part of 'unansweredusers_sqlite_provider.dart';
 // **************************************************************************
 
 String _$unansweredUsersSQLiteNotifierHash() =>
-    r'a09ab1d6e9a6ec1f422b693449a58bd6135afe0b';
+    r'c943090b538db971fdea0a8b0588db64ed43acf8';
 
 /// See also [UnansweredUsersSQLiteNotifier].
 @ProviderFor(UnansweredUsersSQLiteNotifier)
