@@ -186,14 +186,20 @@ void companyAndHostTests() {
   group('dev で本番 API ホストを拒否', () {
     const prodHost = 'anpi-test-prod.example.com';
     const hosts = [
+      'anpi-fcm-2024-test.vercel.app',
       'anpi-katosansho-web.vercel.app',
       'anpi-saiko-web.vercel.app',
       'anpi-tsurumi-web.vercel.app',
+      'anpi-saiko-next.vercel.app',
+      'anpi-tsurumi-next.vercel.app',
     ];
     test('各社の本番ホストが設定されている', () {
-      expect(katosanshoConfig.productionApiHosts, ['anpi-katosansho-web.vercel.app']);
-      expect(saikoConfig.productionApiHosts, ['anpi-saiko-web.vercel.app']);
-      expect(tsurumiConfig.productionApiHosts, ['anpi-tsurumi-web.vercel.app']);
+      expect(katosanshoConfig.productionApiHosts,
+          ['anpi-fcm-2024-test.vercel.app', 'anpi-katosansho-web.vercel.app']);
+      expect(saikoConfig.productionApiHosts,
+          ['anpi-saiko-web.vercel.app', 'anpi-saiko-next.vercel.app']);
+      expect(tsurumiConfig.productionApiHosts,
+          ['anpi-tsurumi-web.vercel.app', 'anpi-tsurumi-next.vercel.app']);
     });
     test('どの会社の dev も3つの本番ホストすべてを拒否する', () {
       for (final flavor in ['katosanshoDev', 'saikoDev', 'tsurumiDev']) {
@@ -218,6 +224,15 @@ void companyAndHostTests() {
             appEnv: 'production',
             url: 'https://anpi-$id-web.vercel.app');
         expect(env.isProd, isTrue, reason: id);
+      }
+    });
+    test('develop の Preview の形は dev で通る', () {
+      for (final u in [
+        'https://anpi-fcm-2024-test-git-develop-team.vercel.app',
+        'https://anpi-saiko-next-git-develop-team.vercel.app',
+        'https://anpi-tsurumi-next-git-develop-team.vercel.app',
+      ]) {
+        expect(build(appEnv: 'development', url: u).isProd, isFalse, reason: u);
       }
     });
     test('本番ホスト以外の dev は通す', () {
