@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../../router/app_router.dart';
+import '../../router/notification_navigation.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
