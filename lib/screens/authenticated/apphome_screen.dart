@@ -116,7 +116,16 @@ class AppHomeScreen extends HookConsumerWidget {
                   Center(
                     child: switch(notificationStream) {
                       AsyncData(:final value) =>
-                        CustomScrollView(
+                        RefreshIndicator(
+                          onRefresh: () async {
+                            if (neonEnabled) {
+                              ref.invalidate(neonNotificationsProvider);
+                            } else {
+                              ref.invalidate(streamNotificationCombinedNotifierProvider(moiUid.value));
+                            }
+                          },
+                          child: CustomScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
                           slivers: [
                             SliverPadding(
                               padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
@@ -181,6 +190,7 @@ class AppHomeScreen extends HookConsumerWidget {
                             ),
                           ],
                         ),
+                        ),
                       AsyncError(:final error) => Center(child: Text('エラーが発生しました: ${error.toString()}')),
                       _ => const Center(child: CircularProgressIndicator()),                      
                     },
@@ -188,7 +198,16 @@ class AppHomeScreen extends HookConsumerWidget {
                   Center(
                     child: switch(notificationStream) {
                       AsyncData(:final value) =>
-                        CustomScrollView(
+                        RefreshIndicator(
+                          onRefresh: () async {
+                            if (neonEnabled) {
+                              ref.invalidate(neonNotificationsProvider);
+                            } else {
+                              ref.invalidate(streamNotificationCombinedNotifierProvider(moiUid.value));
+                            }
+                          },
+                          child: CustomScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
                           slivers: [
                             SliverPadding(
                               padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
@@ -234,6 +253,7 @@ class AppHomeScreen extends HookConsumerWidget {
                               ),
                             ),
                           ],
+                        ),
                         ),
                       AsyncError(:final error) => Center(child: Text('エラーが発生しました: ${error.toString()}')),
                       _ => const Center(child: CircularProgressIndicator()),                      

@@ -17,7 +17,6 @@ import 'package:http/http.dart' as http;
 
 import '../../../components/topic_dropdown.dart';
 import '../../../entity/notitype.dart';
-import '../../../entity/topictype.dart';
 import '../../../models/firestoreuser.dart';
 import '../../../models/profile.dart';
 import '../../../models/template/template.dart';
@@ -67,7 +66,7 @@ class NotiAdminScreen extends HookConsumerWidget {
     //
     final notiType = useState<int>(0);
     final selectedNotiType = useState<int>(NotiType.undefined.sortNumber);
-    final selectedNotiTopic = useState<String>(TopicType.undefined.topic);
+    final selectedNotiTopic = useState<String>('');
 
     final String apiSrvEndpoint =
         neonEnabled ? '' : AppEnv.current.apiBaseUrl;
@@ -82,20 +81,11 @@ class NotiAdminScreen extends HookConsumerWidget {
           .toList();
     }
 
-    List<DropdownMenuItem<String>> getNotiTopicDropdownItems() {
-      return TopicType.values
-          .map((location) => DropdownMenuItem<String>(
-                value: location.topic,
-                child: Text(location.displayName),
-              ))
-          .toList();
-    }
-
     void clearFormFields() {
       tFieldTitleController.text = "";
       tFieldBodyController.text = "";
       selectedNotiType.value = NotiType.undefined.sortNumber;
-      selectedNotiTopic.value = TopicType.undefined.topic;
+      selectedNotiTopic.value = '';
     }
 
     // FUnc defs
@@ -113,26 +103,6 @@ class NotiAdminScreen extends HookConsumerWidget {
           items: getNotiTypeDropdownItems(),
           decoration: const InputDecoration(
             labelText: 'Select notiType',
-            border: OutlineInputBorder(),
-          ),
-        ),
-      );
-    }
-
-    Widget buildNotiTopicDropDown() {
-      return Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: DropdownButtonFormField<String>(
-          value: selectedNotiTopic.value,
-          onChanged: (String? newValue) {
-            if (newValue != null) {
-              selectedNotiTopic.value = newValue;
-              debugPrint("selectedNotiTopic.value: ${selectedNotiTopic.value}");
-            }
-          },
-          items: getNotiTopicDropdownItems(),
-          decoration: const InputDecoration(
-            labelText: 'Select topic...',
             border: OutlineInputBorder(),
           ),
         ),
@@ -232,30 +202,6 @@ class NotiAdminScreen extends HookConsumerWidget {
                               },
                             ), // Notification Topic Dropdown
 
-/*
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: DropdownButtonFormField<String>(
-                          value: selectedNotiTopic.value,
-                          onChanged: (String? newValue) {
-                            if (newValue != null) {
-                                selectedNotiTopic.value = newValue;
-                                debugPrint("selectedNotiTopic: ${selectedNotiTopic.value}");
-                            }
-                          },
-                          items: TopicType.values.map((element) {
-                            return DropdownMenuItem<String>(
-                              value: element.topic,
-                              child: Text(element.displayName),
-                            );
-                          }).toList(),
-                          decoration: const InputDecoration(
-                            labelText: '通知先トピックを選択',
-                            border: OutlineInputBorder(),
-                          ),
-                        ),
-                      ),                      
-*/
                           ],
                         ),
                       ),

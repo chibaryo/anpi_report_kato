@@ -1,12 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
 
+import '../../providers/api/notification_refresh.dart';
 import '../../router/app_router.dart';
+import '../../router/notification_navigation.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../../config/app_env.dart';
+import 'push_message_policy.dart';
 
 //final pushNotifications = PushNotificationService();
 final String fcmVapidKey = AppEnv.current.fcmVapidKey;
@@ -71,8 +74,10 @@ class PushNotificationService {
     final notiId = notificationPayload["notificationId"];
     debugPrint("notificationId: ${notificationPayload["notificationId"].toString()}");
 
+    NotificationRefreshBus.request();
+    if (notificationPayload['type'] == notiDeletedType) return;
     debugPrint("Navigate to PostEnquetePage...");
-    _instance.appRouter.push(PostEnqueteRoute(notificationId: notiId)); // No need for `?`
+    navigateToPostEnquete(_instance.appRouter, notiId.toString());
   }
 
   static void onDidReceiveBackgroundNotificationResponse(NotificationResponse notificationResponse) {
@@ -108,13 +113,17 @@ class PushNotificationService {
   Future<void> handleNotification() async {
     RemoteMessage? initialMessage = await messaging.getInitialMessage();
     if (initialMessage != null) {
-      appRouter.push(PostEnqueteRoute(notificationId: initialMessage.data['notificationId']));
+      NotificationRefreshBus.request();
+      if (isNotiDeleted(initialMessage.data)) return;
+      navigateToPostEnquete(appRouter, initialMessage.data['notificationId'].toString());
     }
 
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       debugPrint("### opened a message ###");
+      NotificationRefreshBus.request();
+      if (isNotiDeleted(message.data)) return;
       final receivedNotiId = message.data['notificationId'];
-      appRouter.push(PostEnqueteRoute(notificationId: receivedNotiId));
+      navigateToPostEnquete(appRouter, receivedNotiId.toString());
     });
 
     FirebaseMessaging.onMessage.listen((message) {
@@ -122,25 +131,27 @@ class PushNotificationService {
       final android = message.notification?.android;
       final messageData = message.data;
 
-      if (notification != null && android != null) {
-        flutterLocalNotificationsPlugin.show(
-          notification.hashCode,
-          notification.title,
-          notification.body,
-          NotificationDetails(
-            android: AndroidNotificationDetails(
-              channel.id,
-              channel.name,
-              channelDescription: channel.description,
-              icon: '@mipmap/ic_launcher',
+      handleForegroundData(
+        messageData,
+        showable: notification != null && android != null,
+        refresh: NotificationRefreshBus.request,
+        show: () {
+          flutterLocalNotificationsPlugin.show(
+            notification.hashCode,
+            notification!.title,
+            notification.body,
+            NotificationDetails(
+              android: AndroidNotificationDetails(
+                channel.id,
+                channel.name,
+                channelDescription: channel.description,
+                icon: '@mipmap/ic_launcher',
+              ),
             ),
-          ),
-          payload: jsonEncode(messageData),
-        );
-      } else if (notification != null && android == null) {
-        // in iOS foreground
-        debugPrint("iOS foreground message ...");
-      }
+            payload: jsonEncode(messageData),
+          );
+        },
+      );
     });
   }
 

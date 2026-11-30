@@ -9,6 +9,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 //import 'package:badges/badges.dart' as badges; // Import the badges package
 
+import '../../providers/api/notification_refresh.dart';
 import '../../providers/api/notifications_api_provider.dart';
 import '../../providers/bottomnav/bottomnav_provider.dart';
 import '../../providers/firebaseauth/auth_provider.dart';
@@ -99,7 +100,7 @@ class TabsRouterScreen extends HookConsumerWidget {
       return () {};
     }, [unAnsweredNotiBadgeCount.value]);
 
-    return AutoTabsRouter(
+    return NotificationRefreshListener(child: AutoTabsRouter(
       routes: const [
         AppHomeRoute(),
         SettingsRoute(),
@@ -140,6 +141,6 @@ class TabsRouterScreen extends HookConsumerWidget {
           ,
         );
       }
-    );
+    ));
   }
 }
