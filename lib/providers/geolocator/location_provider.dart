@@ -66,9 +66,9 @@ class GeocodingController extends _$GeocodingController {
 
   Future<Placemark?> getPlacemarkFromPosition(
       {required double latitude, required double longitude}) async {
-    final placeMarks = await GeocodingPlatform.instance
-        ?.placemarkFromCoordinates(latitude, longitude);
-    final placeMark = placeMarks?[0];
+    final placeMarks = await Geocoding()
+        .placemarkFromCoordinates(latitude, longitude);
+    final placeMark = placeMarks[0];
     return placeMark;
   }
 
