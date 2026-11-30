@@ -103,10 +103,8 @@ class SignupScreen extends HookConsumerWidget {
       try {
         authenticated = await auth.authenticate(
           localizedReason: '生体認証でログインしてください',
-          options: const AuthenticationOptions(
-            stickyAuth: true,
-            biometricOnly: true,
-          ),
+          persistAcrossBackgrounding: true,
+          biometricOnly: true,
         );
 
         // if true

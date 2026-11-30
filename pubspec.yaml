@@ -68,7 +68,7 @@ dependencies:
   firestore_cache: ^2.16.4
   sqflite: ^2.4.2
   mobile_scanner: ^6.0.6
-  local_auth: ^2.3.0
+  local_auth: ^3.0.2
 
 dev_dependencies:
   flutter_test:
