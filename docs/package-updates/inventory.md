@@ -28,27 +28,27 @@ Dependabot の open なアラートは 1 件（#1 jose・high・影響 `<= 0.3.5
 | パッケージ | 今の版 | 外す理由 |
 |---|---|---|
 | file_picker | 9.0.2 | lib 0 |
-| firebase_storage | 12.4.4 | lib 0（K-Web 経由の保存に移行済み） |
+| firebase_storage | 12.4.4 | lib 0 |
 | flutter_slidable | 4.0.0 | lib 0 |
 | googleapis_auth | 1.6.0 | lib 0 |
 | image_picker | 1.1.2 | lib 0 |
 | ionicons | 0.2.2 | lib 0 |
-| ios_utsname_ext | 2.0.0 前後 | lib 0 |
-| nil | 1.1.1 前後 | lib 0 |
+| ios_utsname_ext | 2.3.0 | lib 0 |
+| nil | 1.1.1 | lib 0 |
 | permission_handler | 11.4.0 | lib 0（位置情報は geolocator 自身の権限 API を使用） |
 | provider | 6.1.2 | lib 0 |
-| quickalert | lock の版 | lib 0 |
-| rxdart | lock の版 | lib 0 |
+| quickalert | 1.1.0 | lib 0 |
+| rxdart | 0.28.0 | lib 0 |
 | url_launcher | 6.3.1 | lib 0 |
 | data_table_2 | 2.5.18 | lib 0 |
-| excel | lock の版 | lib 0 |
-| device_imei | lock の版 | lib 0 |
-| flutter_custom_selector | lock の版 | lib 0 |
+| excel | 4.0.6 | lib 0 |
+| device_imei | 0.0.4+2 | lib 0 |
+| flutter_custom_selector | 0.0.3 | lib 0 |
 | flutter_datetime_picker_plus | 2.2.0 | lib 0 |
-| flutter_device_identifier | lock の版 | lib 0 |
+| flutter_device_identifier | 0.0.1 | lib 0 |
 | flutter_dotenv | 5.2.1 | lib 0（`.env` アセットは外れている） |
 | font_awesome_flutter | 10.8.0 | lib 0 |
-| path | lock の版 | lib 0（SDK 同梱の `path` は他のパッケージが引くので lock には残る） |
+| path | 1.9.1 | lib 0（SDK 同梱の `path` は他のパッケージが引くので lock には残る） |
 
 - 外すと消えるネイティブ: DKImagePickerController 系・permission_handler・url_launcher・device_imei など（Pods・Gradle の依存が減る）。Info.plist・AndroidManifest の権限の文言は消さない（後でやる）。
 - 残す（import は 0 だが他が再エクスポート）: `flutter_riverpod`（`hooks_riverpod` が再エクスポート）、`json_annotation`（`freezed_annotation` が再エクスポート）。
