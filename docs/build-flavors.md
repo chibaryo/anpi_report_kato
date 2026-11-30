@@ -66,9 +66,12 @@ iOS は P5-08 の完了後、同じ形（`--flavor <名前>`）で `flutter buil
 
 ## 5. dev の Firebase の差し込み口
 
-dev 用の Firebase（プロジェクト `anpi-dev`、6アプリ）は人間が登録する（HP7）。登録されるまで dev は Firebase を初期化できない。
+dev は **3社共通の Firebase プロジェクト1つ**を使う（人間が作る）。Android だけ対応。**iOS・Web の dev は未対応**（`UnsupportedError`）。
 
-- Dart: `lib/firebase/options_selector.dart` の `firebaseOptionsFor` は、dev のとき `UnsupportedError` を返す。dev 用の `options_<company>_dev.dart` を作り、ここで返す。
-- Android: `google-services.json` は `android/app/` にある（prod のみ）。dev の `google-services.json` は `android/app/src/<flavor>/` に置く（Google Services プラグインが flavor ごとの置き場を読む）。
-- iOS: dev の `GoogleService-Info.plist` は P5-08a の `ios/config/<company>/dev/` に置く想定。
-- **Firebase の設定ファイル・秘密の値は、人間が作って置く。エージェントはコミットしない。**
+- 値は `config/<company>Dev.json`（**git 管理外**）に入れる。見本は `config/<company>Dev.json.example`（ダミー値）。
+  - 必須: `FIREBASE_PROJECT_ID`・`FIREBASE_ANDROID_API_KEY`・`FIREBASE_ANDROID_APP_ID`・`FIREBASE_MESSAGING_SENDER_ID`。任意: `FIREBASE_STORAGE_BUCKET`。
+  - `FIREBASE_PROJECT_ID` が3社の本番 ID だとビルドが止まる。
+- Android の `google-services.json` は**要らない**。google-services プラグインは無効で、Firebase の値は Dart（`--dart-define-from-file`）から入る。
+- dev のトピックは3社で共有する（dev Firebase が1つのため）。
+- ビルド例: `flutter build apk --debug --flavor katosanshoDev --dart-define-from-file=config/katosanshoDev.json`
+- **Firebase の設定・秘密の値は、人間が作って置く。エージェントはコミットしない。**
