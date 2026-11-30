@@ -150,3 +150,25 @@ firebase 系の `*_platform_interface`・`*_web`、`flutter_secure_storage_*`、
 | ios debug Runner（`--no-codesign`、加藤産商の設定） | **FAIL**（再実行しても同じ） | 約 60s |
 
 iOS の失敗: xcodebuild の「Could not resolve package dependencies: no versions of 'firebase-ios-sdk' match the requirement 11.8.0..<12.0.0 and 'firebase_auth-5.5.1' depends on 'firebase-ios-sdk' 11.8.0..<12.0.0」（Swift Package Manager の解決。ネットワークまたは SwiftPM のキャッシュの問題の可能性。タグ 11.8.0 は GitHub に存在する）。ビルドの副作用で `ios/Flutter/AppFrameworkInfo.plist`・`ios/Runner.xcodeproj/project.pbxproj` が書き換わるので、失敗後に `git checkout` で戻した。この状態では iOS を使う PU-F05・F07・F08 以降の検証ができない。
+
+## 7. 最終結果（PU-F17、2026-12-01）
+
+### 7.1 検証
+
+- `flutter test`: 128 件緑。`flutter analyze lib test`: 29 件（error 0。変更前 31）。
+- `bash tool/build_flavors.sh --ios --release`: Android debug 6 flavor・release（署名なし）Prod 3 社は OK。iOS は flavor スキームが無いため SKIP、flavor 無しの `Runner` は **FAIL**（変更前から同じ。SwiftPM が `firebase-ios-sdk 12.19.3` を解決できない。環境（ネットワーク・SwiftPM キャッシュ）の問題。人間が手元で `pod install`＋ビルド）。
+
+### 7.2 後の版（上げた結果）と見送り
+
+| パッケージ | 後の版 | 次の版 | 見送り理由 |
+|---|---|---|---|
+| firebase_core・cloud_firestore・firebase_auth・firebase_messaging | 4.15.2・6.10.2・6.7.1・16.7.1 | 5.2.0・7.2.0・7.1.0・17.1.0 | 次のメジャー。このフェーズの範囲外（後でやる） |
+| firestore_cache | 2.20.0 | 2.21.7 | cloud_firestore の版に従う |
+| flutter_secure_storage | 10.3.4 | 11.2.0 | 計画は 10 まで。11 は後でやる |
+| flutter_local_notifications | 22.3.3 | 23.0.4 | compileSdk 37・AGP 8.12 が要る（縛り） |
+| geolocator | 14.0.2 | 14.1.2 | package_info_plus など F11 持ち越しと同じ Android compile 問題（BLOCKED。Kotlin/AGP 設定の見直し後） |
+| device_info_plus・package_info_plus | 12.4.0・9.0.1 | 13.3.0・10.2.2 | 同上（PackageInfoPlugin が見つからない）。secure_storage 10 で win32 縛りは解消済み |
+| mobile_scanner・sqflite | 6.0.6・2.4.2（lock） | 6.0.11・2.4.6（7.5.0） | compileSdk 36 が要った（現在は 36 なので、再試行は可能。7 系は見た目が変わる） |
+| Riverpod 一式・riverpod_generator・build_runner・freezed・json_*・auto_route | 2.6.x・2.4.15・3.0.6・4.9.0・10.3.0 | 3.5.0／4.0.x・2.17.1・4.0.3・11.2.0 | PU-c（Riverpod 3、analyzer の縛り、ルーター全体） |
+| dropdown_button2・flutter_form_builder・form_builder_validators・flutter_settings_screens・badges | 2.3.9・10.3.0+2・11.1.2・0.3.4・3.1.2 | 3.1.0／4.0.0・11.0.0・11.3.0・0.3.5・3.2.0／4.0.1 | 見た目・文言が変わる、または不明 |
+| intl | 0.20.2 | 0.20.3 | flutter_localizations が決める |
