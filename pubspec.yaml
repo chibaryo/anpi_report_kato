@@ -56,12 +56,12 @@ dependencies:
   geolocator: ^13.0.4
   geocoding: ^3.0.0
   custom_text_form_field_plus: ^0.0.5
-  device_info_plus: ^11.3.2
+  device_info_plus: ">=12.0.0 <13.0.0"
   package_info_plus: ^9.0.1
   flutter_app_badger: ^1.5.0
   badges: ^3.1.2
   flutter_launcher_icons: ^0.14.3
-  app_settings: ^5.2.0
+  app_settings: ^9.1.0
   flutter_secure_storage: ^9.2.4
   auto_route: ^10.3.0 # ^9.3.0+1 # ^8.3.0
   webview_flutter: ^4.14.1
