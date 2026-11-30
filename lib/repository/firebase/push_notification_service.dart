@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import '../../providers/api/notification_refresh.dart';
 import '../../router/app_router.dart';
 import '../../router/notification_navigation.dart';
 import 'package:auto_route/auto_route.dart';
@@ -72,6 +73,7 @@ class PushNotificationService {
     final notiId = notificationPayload["notificationId"];
     debugPrint("notificationId: ${notificationPayload["notificationId"].toString()}");
 
+    NotificationRefreshBus.request();
     debugPrint("Navigate to PostEnquetePage...");
     navigateToPostEnquete(_instance.appRouter, notiId.toString());
   }
@@ -109,16 +111,19 @@ class PushNotificationService {
   Future<void> handleNotification() async {
     RemoteMessage? initialMessage = await messaging.getInitialMessage();
     if (initialMessage != null) {
+      NotificationRefreshBus.request();
       navigateToPostEnquete(appRouter, initialMessage.data['notificationId'].toString());
     }
 
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       debugPrint("### opened a message ###");
+      NotificationRefreshBus.request();
       final receivedNotiId = message.data['notificationId'];
       navigateToPostEnquete(appRouter, receivedNotiId.toString());
     });
 
     FirebaseMessaging.onMessage.listen((message) {
+      NotificationRefreshBus.request();
       final notification = message.notification;
       final android = message.notification?.android;
       final messageData = message.data;
