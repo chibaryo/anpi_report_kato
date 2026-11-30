@@ -1,19 +1,13 @@
-import 'package:anpi_report_flutter/providers/firebaseauth/auth_provider.dart';
-import 'package:anpi_report_flutter/providers/firestore/notification/notification_notifier.dart';
-import 'package:anpi_report_flutter/providers/firestore/userreport_notifier.dart';
 import 'package:anpi_report_flutter/providers/geolocator/location_provider.dart';
 import 'package:anpi_report_flutter/router/app_router.dart';
 import 'package:auto_route/auto_route.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:custom_text_form_field_plus/custom_text_form_field_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../models/notification/notification.dart';
-import '../../models/userreport.dart';
 import '../../providers/api/notifications_api_provider.dart';
 import '../../providers/bottomnav/bottomnav_provider.dart';
-import '../../providers/firestore/notification/combined_notification_notifier.dart';
 import '../../repository/api/notifications_api_repository.dart';
 import '../../repository/betterauth/session_repository.dart';
 
@@ -26,13 +20,8 @@ class PostEnqueteScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isNewReport = useState<bool>(true);
     final moiUid = useState<String>("");
-    final moiReport = useState<UserReport?>(null);
     final neonAnswers = useState<Map<String, dynamic>?>(null);
     final isConfirmationChecked = useState<bool?>(false);
-    final neonEnabled = SessionRepository.isNeonDataEnabled;
-    final authAsyncValue = neonEnabled
-        ? const AsyncValue.data(null)
-        : ref.watch(authStateChangesProvider);
 
     final currentNoti = useState<Noti?>(null);
     //
@@ -44,12 +33,6 @@ class PostEnqueteScreen extends HookConsumerWidget {
     //
     final tFieldMessageController = useTextEditingController();
     // Provider watch
-    final userReportNotifier = neonEnabled
-        ? null
-        : ref.watch(streamUserReportNotifierProvider.notifier);
-    final notificationNotifier = neonEnabled
-        ? null
-        : ref.watch(streamNotificationNotifierProvider.notifier);
     final notificationsApi = NotificationsApiRepository();
 
     DateTime? parseDate(dynamic value) {
@@ -99,52 +82,29 @@ class PostEnqueteScreen extends HookConsumerWidget {
       });
 
       Future(() async {
-        if (neonEnabled) {
-          final session = await SessionRepository().readStoredSession();
-          moiUid.value = session?.userId ?? '';
-          final notification =
-              await notificationsApi.getNotification(notificationId);
-          if (notification != null) {
-            currentNoti.value = notiFromNeon(notification);
-          }
-          final report = await notificationsApi.getMyReport(notificationId);
-          if (report != null) {
-            final answers = report['answers'];
-            final answerMap = answers is Map
-                ? Map<String, dynamic>.from(answers)
-                : <String, dynamic>{};
-            neonAnswers.value = answerMap;
-            injuryStatus.value = answerMap['injuryStatus'] as int? ??
-                int.tryParse(answerMap['injuryStatus']?.toString() ?? '') ??
-                0;
-            attendOfficeStatus.value = answerMap['attendOfficeStatus'] as int? ??
-                int.tryParse(answerMap['attendOfficeStatus']?.toString() ?? '') ??
-                0;
-            tFieldMessageController.text =
-                answerMap['message']?.toString() ?? '';
-            isNewReport.value = false;
-          }
-          return;
+        final session = await SessionRepository().readStoredSession();
+        moiUid.value = session?.userId ?? '';
+        final notification =
+            await notificationsApi.getNotification(notificationId);
+        if (notification != null) {
+          currentNoti.value = notiFromNeon(notification);
         }
-
-        final value =
-            await notificationNotifier!.getNotificationByNotiId(notificationId);
-        currentNoti.value = value;
-        final user = authAsyncValue.asData?.value;
-        if (user != null) {
-          moiUid.value = user.uid;
-          final result = await userReportNotifier!
-              .getUserReportByUid(moiUid.value, notificationId);
-          if (result != null) {
-            moiReport.value = result;
-            injuryStatus.value =
-                moiReport.value!.reportContents["injuryStatus"] ?? 0;
-            attendOfficeStatus.value =
-                moiReport.value!.reportContents["attendOfficeStatus"] ?? 0;
-            tFieldMessageController.text =
-                moiReport.value!.reportContents["message"] ?? "";
-            isNewReport.value = false;
-          }
+        final report = await notificationsApi.getMyReport(notificationId);
+        if (report != null) {
+          final answers = report['answers'];
+          final answerMap = answers is Map
+              ? Map<String, dynamic>.from(answers)
+              : <String, dynamic>{};
+          neonAnswers.value = answerMap;
+          injuryStatus.value = answerMap['injuryStatus'] as int? ??
+              int.tryParse(answerMap['injuryStatus']?.toString() ?? '') ??
+              0;
+          attendOfficeStatus.value = answerMap['attendOfficeStatus'] as int? ??
+              int.tryParse(answerMap['attendOfficeStatus']?.toString() ?? '') ??
+              0;
+          tFieldMessageController.text =
+              answerMap['message']?.toString() ?? '';
+          isNewReport.value = false;
         }
       });
 
@@ -414,53 +374,7 @@ class PostEnqueteScreen extends HookConsumerWidget {
                           "message": tFieldMessageController.text,
                           "isConfirmed": true,
                         };
-                        if (neonEnabled) {
-                          await submitNeonAnswers(answers);
-                          return;
-                        }
-                        if (isNewReport.value == true) {
-                        // Build newReport
-                        final DocumentReference userRef = FirebaseFirestore.instance.collection('users').doc(moiUid.value);
-                        final DocumentReference profileRef = FirebaseFirestore.instance
-                          .collection('users')
-                          .doc(moiUid.value)
-                          .collection("profiles")
-                          .doc(moiUid.value);
-
-                          final newreport = UserReport(
-                            uid: moiUid.value,
-                            notificationId: notificationId,
-                            reportContents: answers,
-                            userRef: userRef,
-                            profileRef: profileRef,
-                            createdAt: DateTime.now(),
-                            updatedAt: DateTime.now(),
-                          );
-                          
-                          await userReportNotifier!.addUserReport(
-                            notificationId,
-                            moiUid.value,
-                            newreport,
-                          );
-                        } else {
-                          final updates = {
-                            "uid": moiUid.value,
-                            "reportContents": answers,
-                            "updatedAt": DateTime.now(),
-                          };
-                          await userReportNotifier!.updateUserReport(
-                            notificationId,
-                            moiUid.value,
-                            updates,
-                          );
-                        }
-                          
-                          
-                        // Go back to AppHome
-                        if (context.mounted) {
-                          ref.read(bottomNavNotifierProvider.notifier).show();
-                          context.router.replaceAll([const AppHomeRoute()]);
-                        }
+                        await submitNeonAnswers(answers);
                       },
                       child: // Wait until locationAddr if checked
                         const Text("送信") // kakuninn button?
@@ -549,56 +463,7 @@ class PostEnqueteScreen extends HookConsumerWidget {
                         final answers = {
                           "isConfirmed": isConfirmationChecked.value!,
                         };
-                        if (neonEnabled) {
-                          await submitNeonAnswers(answers);
-                          return;
-                        }
-                        if (isNewReport.value == true) {
-                        // Build newReport
-                        final DocumentReference userRef = FirebaseFirestore.instance.collection('users').doc(moiUid.value);
-                        final DocumentReference profileRef = FirebaseFirestore.instance
-                          .collection('users')
-                          .doc(moiUid.value)
-                          .collection("profiles")
-                          .doc(moiUid.value);
-
-                          final newreport = UserReport(
-                            uid: moiUid.value,
-                            notificationId: notificationId,
-                            reportContents: answers,
-                            userRef: userRef,
-                            profileRef: profileRef,
-                            createdAt: DateTime.now(),
-                            updatedAt: DateTime.now(),
-                          );
-              
-                          await userReportNotifier!.addUserReport(
-                            notificationId,
-                            moiUid.value,
-                            newreport,
-                          );
-                        } else {
-                          final updates = {
-                            "uid": moiUid.value,
-                            "reportContents": answers,
-                            "updatedAt": DateTime.now(),
-                          };
-                          await userReportNotifier!.updateUserReport(
-                            notificationId,
-                            moiUid.value,
-                            updates,
-                          );
-                        }
-              
-              
-                        // Go back to AppHome
-                        if (context.mounted) {
-                          // Invalidate list
-                          ref.read(bottomNavNotifierProvider.notifier).show();
-                          ref.invalidate(streamNotificationCombinedNotifierProvider(moiUid.value));
-
-                          context.router.replaceAll([const AppHomeRoute()]);
-                        }
+                        await submitNeonAnswers(answers);
               
               }, child: const Text("送信")),
             ),

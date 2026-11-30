@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-import '../models/firestore/topic/topic.dart';
-import '../repository/firebase/topic_repo.dart';
+import '../providers/api/topics_api_provider.dart';
 
 class TopicDropdown extends ConsumerWidget {
   final String? value;
@@ -16,32 +15,20 @@ class TopicDropdown extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-// Get repository from provider
-    final topicRepository = ref.watch(topicRepositoryProvider);
-
-// Get topics as Future
-    final topicsFuture = topicRepository.getActiveTopics();
+    final topicsAsync = ref.watch(adminTopicsProvider);
 
     return Padding(
       padding: const EdgeInsets.all(8.0),
-      child: FutureBuilder<List<Topic>>(
-        future: topicsFuture,
-        builder: (context, snapshot) {
-// Handle loading state
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const CircularProgressIndicator();
+      child: topicsAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, _) {
+          debugPrint('Error loading topics: $error');
+          return const Text('トピックの読み込みに失敗しました');
+        },
+        data: (topics) {
+          if (topics.isEmpty) {
+            return const Text('選べるトピックがありません');
           }
-
-// Handle error state
-          if (snapshot.hasError) {
-            debugPrint('Error loading topics: ${snapshot.error}');
-            return const Text('Error loading topics');
-          }
-
-// Handle data state
-          final topics = snapshot.data ?? [];
-          debugPrint('Loaded ${topics.length} topics');
-
           return DropdownButtonFormField<String>(
             value: value,
             onChanged: onChanged,
@@ -50,13 +37,10 @@ class TopicDropdown extends ConsumerWidget {
                 value: '',
                 child: Text('未設定'),
               ),
-              ...topics.map((topic) {
-                debugPrint('Adding topic: ${topic.topic}');
-                return DropdownMenuItem<String>(
-                  value: topic.topic,
-                  child: Text(topic.displayName),
-                );
-              }),
+              ...topics.map((topic) => DropdownMenuItem<String>(
+                    value: topic.topic,
+                    child: Text(topic.displayName),
+                  )),
             ],
             decoration: const InputDecoration(
               labelText: '通知先トピックを選択',
