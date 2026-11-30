@@ -28,7 +28,7 @@ void main() {
         bearerToken: 'tok',
         httpClient: MockClient((r) async {
           requests.add(r);
-          return http.Response(jsonEncode(body), 200);
+          return http.Response.bytes(utf8.encode(jsonEncode(body)), 200, headers: {'content-type': 'application/json; charset=utf-8'});
         }),
       );
 
