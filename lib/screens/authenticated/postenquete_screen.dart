@@ -485,7 +485,7 @@ class PostEnqueteScreen extends HookConsumerWidget {
                 if (context.mounted) {
                   //
                   ref.read(bottomNavNotifierProvider.notifier).show();
-                  context.router.back();
+                  context.router.pop();
                 }
               },
             ),

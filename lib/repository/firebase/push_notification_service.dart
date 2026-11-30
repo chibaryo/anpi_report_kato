@@ -72,7 +72,7 @@ class PushNotificationService {
     debugPrint("notificationId: ${notificationPayload["notificationId"].toString()}");
 
     debugPrint("Navigate to PostEnquetePage...");
-    _instance.appRouter.push(PostEnqueteRoute(notificationId: notiId)); // No need for `?`
+    navigateToPostEnquete(_instance.appRouter, notiId.toString());
   }
 
   static void onDidReceiveBackgroundNotificationResponse(NotificationResponse notificationResponse) {
@@ -108,13 +108,13 @@ class PushNotificationService {
   Future<void> handleNotification() async {
     RemoteMessage? initialMessage = await messaging.getInitialMessage();
     if (initialMessage != null) {
-      appRouter.push(PostEnqueteRoute(notificationId: initialMessage.data['notificationId']));
+      navigateToPostEnquete(appRouter, initialMessage.data['notificationId'].toString());
     }
 
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       debugPrint("### opened a message ###");
       final receivedNotiId = message.data['notificationId'];
-      appRouter.push(PostEnqueteRoute(notificationId: receivedNotiId));
+      navigateToPostEnquete(appRouter, receivedNotiId.toString());
     });
 
     FirebaseMessaging.onMessage.listen((message) {
