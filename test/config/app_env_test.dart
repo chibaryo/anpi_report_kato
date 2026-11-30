@@ -8,7 +8,7 @@ AppEnv build({
   String url = 'https://api.example.com',
   String? flavor,
   String code = 'code-secret-value',
-  String neon = '',
+  String neon = 'true',
   String bridge = '',
   String vapid = 'vapid-secret-value',
   String? companyId,
@@ -54,14 +54,28 @@ void main() {
       expect(build().flavor, isNull);
     });
 
-    test('真偽の値は true・1 だけが true（既定は false）', () {
-      expect(build().enableNeonDataApi, isFalse);
+    test('真偽の値は true・1 だけが true（ENABLE_NEON_DATA_API は true・1 が必須）', () {
       expect(build(neon: 'true').enableNeonDataApi, isTrue);
       expect(build(neon: 'TRUE').enableNeonDataApi, isTrue);
+      expect(build(neon: '1').enableNeonDataApi, isTrue);
       expect(build(neon: '1').enableBetterAuthBridge, isFalse);
       expect(build(bridge: '1').enableBetterAuthBridge, isTrue);
-      expect(build(neon: 'no').enableNeonDataApi, isFalse);
     });
+  });
+
+  group('ENABLE_NEON_DATA_API は必須（DV-14）', () {
+    for (final v in ['', 'false', 'no', '0', 'maybe']) {
+      test('"$v" は AppEnvException（値は出さない）', () {
+        for (final env in ['production', 'development']) {
+          expect(
+            () => build(appEnv: env, neon: v, url: env == 'production' ? 'https://api.example.com' : 'https://dev.example.com'),
+            throwsA(isA<AppEnvException>().having(
+                (e) => e.message, 'message',
+                allOf(contains('ENABLE_NEON_DATA_API'), isNot(contains('maybe'))))),
+          );
+        }
+      });
+    }
   });
 
   group('throw する条件', () {
