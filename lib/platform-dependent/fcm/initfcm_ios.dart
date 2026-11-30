@@ -85,7 +85,7 @@ Future<void> showLocalNotification(RemoteMessage message) async {
   );
 
   await flutterLocalNotificationsPlugin.initialize(
-    initializationSettings,
+    settings: initializationSettings,
   );
 
   var androidDetails = const AndroidNotificationDetails(
@@ -100,9 +100,9 @@ Future<void> showLocalNotification(RemoteMessage message) async {
   var generalNotificationDetails = NotificationDetails(android: androidDetails, iOS: iOSDetails);
 
   flutterLocalNotificationsPlugin.show(
-    0, // 通知ID
-    message.data["title"], // 通知のタイトル
-    message.data["body"], // 通知の本文
-    generalNotificationDetails,
+    id: 0, // 通知ID
+    title: message.data["title"], // 通知のタイトル
+    body: message.data["body"], // 通知の本文
+    notificationDetails: generalNotificationDetails,
   );
 }

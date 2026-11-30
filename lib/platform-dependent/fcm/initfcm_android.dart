@@ -17,7 +17,7 @@ Future<void> showAndroidLocalNotification(RemoteMessage message) async {
   );
 
   await flutterLocalNotificationsPlugin.initialize(
-    initializationSettings,
+    settings: initializationSettings,
 
     onDidReceiveNotificationResponse: (NotificationResponse notificationResponse) async {
       final String? receivedNotiId = notificationResponse.payload;
@@ -68,10 +68,10 @@ Future<void> showAndroidLocalNotification(RemoteMessage message) async {
 
   // Send Local Notification
   await flutterLocalNotificationsPlugin.show(
-    0, // Notification Id
-    message.notification?.title,
-    message.notification?.body,
-    platformChannelSpecifics,
+    id: 0, // Notification Id
+    title: message.notification?.title,
+    body: message.notification?.body,
+    notificationDetails: platformChannelSpecifics,
     payload: message.data['notificationId'], // Include payload here
   );
 }

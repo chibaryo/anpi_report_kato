@@ -52,7 +52,7 @@ dependencies:
   flutter_form_builder: ^10.3.0+2
   form_builder_validators: ^11.1.2
   flutter_settings_screens: ^0.3.4
-  flutter_local_notifications: ^18.0.1
+  flutter_local_notifications: ^22.3.3
   geolocator: ^14.0.2
   geocoding: ^5.0.1
   custom_text_form_field_plus: ^0.0.5
