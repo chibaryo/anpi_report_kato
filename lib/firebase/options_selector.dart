@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show appFlavor;
 import '../config/app_env.dart';
 import '../config/companies.dart' show katosanshoConfig;
 import '../config/company_config.dart';
+import 'options_dev.dart';
 import 'options_katosansho.dart';
 import 'options_saiko.dart';
 import 'options_tsurumi.dart';
@@ -13,7 +14,7 @@ import 'options_tsurumi.dart';
 /// 会社 × 環境 × プラットフォームの Firebase 設定を返す。
 ///
 /// - prod は3社の今の設定。
-/// - dev は HP7（Firebase の dev プロジェクト登録）まで未登録なので [UnsupportedError]。
+/// - dev は3社共通の dev プロジェクト（Android だけ。iOS・Web は [UnsupportedError]）。
 /// - 対応しないプラットフォームは [UnsupportedError]。
 FirebaseOptions firebaseOptionsFor(
   CompanyConfig company,
@@ -21,11 +22,16 @@ FirebaseOptions firebaseOptionsFor(
   TargetPlatform? platform,
   bool? isWeb,
 }) {
-  if (env == AppEnvironment.dev) {
-    throw UnsupportedError('dev の Firebase 設定が未登録です');
-  }
   final web = isWeb ?? kIsWeb;
   final target = platform ?? defaultTargetPlatform;
+
+  if (env == AppEnvironment.dev) {
+    // dev は3社共通の Firebase プロジェクト。Android だけ対応（iOS・Web は DV-k で未対応）
+    if (!web && target == TargetPlatform.android) {
+      return DevFirebaseOptions.android();
+    }
+    throw UnsupportedError('dev の Firebase 設定は Android だけです');
+  }
 
   final isAndroid = target == TargetPlatform.android;
   final isIos = target == TargetPlatform.iOS;

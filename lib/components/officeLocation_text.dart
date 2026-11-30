@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-import 'package:anpi_report_flutter/entity/userattr/office_location.dart';
+import '../config/app_env.dart';
+import '../providers/api/office_location_api_provider.dart';
 
-import '../models/firestore/officelocation/officelocation.dart';
-import '../repository/betterauth/session_repository.dart';
-import '../repository/firebase/officelocation_repo.dart';
-
+/// 支社名の表示。`givenSortNumber`（userAttr.officeLocation）をマスタの id で引く。
+/// 取れないときは CompanyConfig の拠点ラベル、それも無ければ「未設定」。
 class OfficeLocationText extends ConsumerWidget {
   final int? value;
   final ValueChanged<int?> onChanged;
@@ -19,47 +18,33 @@ class OfficeLocationText extends ConsumerWidget {
     this.givenSortNumber,
   });
 
+  String _fallbackLabel(int code) {
+    final company = AppEnv.current.flavor?.company;
+    if (company == null) return '未設定';
+    for (final item in company.officeLocations) {
+      if (item.value == code) return item.label;
+    }
+    return '未設定';
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (SessionRepository.isNeonDataEnabled) {
-      final sort = givenSortNumber ?? 0;
-      final name = getOfficeLocationStatusTypeDetailsBySortNumber(sort)?['displayName'] ?? '未設定';
-      return Text(name);
-    }
+    final code = givenSortNumber;
+    if (code == null || code == 0) return const Text('未設定');
 
-    // Get repository from provider
-    final officeLocationRepository = ref.watch(officeLocationRepositoryProvider);
-
-    // Fetch single office location if givenSortNumber is provided
-    final singleOfficeLocationFuture = givenSortNumber != null && givenSortNumber != 0
-        ? officeLocationRepository.getOfficeLocationBySortNumber(givenSortNumber!)
-        : Future.value(null);
-
-    return FutureBuilder<OfficeLocation?>(
-      future: singleOfficeLocationFuture,
-      builder: (context, snapshot) {
-        // Handle loading state
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const CircularProgressIndicator();
+    final locations = ref.watch(neonOfficeLocationsProvider);
+    return locations.when(
+      loading: () => const SizedBox(
+        width: 16,
+        height: 16,
+        child: CircularProgressIndicator(strokeWidth: 2),
+      ),
+      error: (_, __) => Text(_fallbackLabel(code)),
+      data: (items) {
+        for (final item in items) {
+          if (item.id == code.toString()) return Text(item.displayName);
         }
-    
-        // Handle error state
-        if (snapshot.hasError) {
-          debugPrint('Error loading office location: ${snapshot.error}');
-          return const Text('Error loading office location');
-        }
-    
-        // Show the displayName if we're viewing (not editing)
-        if (givenSortNumber != null && givenSortNumber != 0) {
-          final officeLocation = snapshot.data;
-          return Text(
-            officeLocation?.displayName ?? '未設定',
-          );
-        }
-    
-        // If no givenSortNumber, return an empty container or some default widget
-        // (or you could keep the dropdown functionality if needed)
-        return Container(); // or whatever default widget you prefer
+        return Text(_fallbackLabel(code));
       },
     );
   }

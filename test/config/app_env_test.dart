@@ -8,7 +8,7 @@ AppEnv build({
   String url = 'https://api.example.com',
   String? flavor,
   String code = 'code-secret-value',
-  String neon = '',
+  String neon = 'true',
   String bridge = '',
   String vapid = 'vapid-secret-value',
   String? companyId,
@@ -54,14 +54,28 @@ void main() {
       expect(build().flavor, isNull);
     });
 
-    test('真偽の値は true・1 だけが true（既定は false）', () {
-      expect(build().enableNeonDataApi, isFalse);
+    test('真偽の値は true・1 だけが true（ENABLE_NEON_DATA_API は true・1 が必須）', () {
       expect(build(neon: 'true').enableNeonDataApi, isTrue);
       expect(build(neon: 'TRUE').enableNeonDataApi, isTrue);
+      expect(build(neon: '1').enableNeonDataApi, isTrue);
       expect(build(neon: '1').enableBetterAuthBridge, isFalse);
       expect(build(bridge: '1').enableBetterAuthBridge, isTrue);
-      expect(build(neon: 'no').enableNeonDataApi, isFalse);
     });
+  });
+
+  group('ENABLE_NEON_DATA_API は必須（DV-14）', () {
+    for (final v in ['', 'false', 'no', '0', 'maybe']) {
+      test('"$v" は AppEnvException（値は出さない）', () {
+        for (final env in ['production', 'development']) {
+          expect(
+            () => build(appEnv: env, neon: v, url: env == 'production' ? 'https://api.example.com' : 'https://dev.example.com'),
+            throwsA(isA<AppEnvException>().having(
+                (e) => e.message, 'message',
+                allOf(contains('ENABLE_NEON_DATA_API'), isNot(contains('maybe'))))),
+          );
+        }
+      });
+    }
   });
 
   group('throw する条件', () {
@@ -172,14 +186,20 @@ void companyAndHostTests() {
   group('dev で本番 API ホストを拒否', () {
     const prodHost = 'anpi-test-prod.example.com';
     const hosts = [
+      'anpi-fcm-2024-test.vercel.app',
       'anpi-katosansho-web.vercel.app',
       'anpi-saiko-web.vercel.app',
       'anpi-tsurumi-web.vercel.app',
+      'anpi-saiko-next.vercel.app',
+      'anpi-tsurumi-next.vercel.app',
     ];
     test('各社の本番ホストが設定されている', () {
-      expect(katosanshoConfig.productionApiHosts, ['anpi-katosansho-web.vercel.app']);
-      expect(saikoConfig.productionApiHosts, ['anpi-saiko-web.vercel.app']);
-      expect(tsurumiConfig.productionApiHosts, ['anpi-tsurumi-web.vercel.app']);
+      expect(katosanshoConfig.productionApiHosts,
+          ['anpi-fcm-2024-test.vercel.app', 'anpi-katosansho-web.vercel.app']);
+      expect(saikoConfig.productionApiHosts,
+          ['anpi-saiko-web.vercel.app', 'anpi-saiko-next.vercel.app']);
+      expect(tsurumiConfig.productionApiHosts,
+          ['anpi-tsurumi-web.vercel.app', 'anpi-tsurumi-next.vercel.app']);
     });
     test('どの会社の dev も3つの本番ホストすべてを拒否する', () {
       for (final flavor in ['katosanshoDev', 'saikoDev', 'tsurumiDev']) {
@@ -204,6 +224,15 @@ void companyAndHostTests() {
             appEnv: 'production',
             url: 'https://anpi-$id-web.vercel.app');
         expect(env.isProd, isTrue, reason: id);
+      }
+    });
+    test('develop の Preview の形は dev で通る', () {
+      for (final u in [
+        'https://anpi-fcm-2024-test-git-develop-team.vercel.app',
+        'https://anpi-saiko-next-git-develop-team.vercel.app',
+        'https://anpi-tsurumi-next-git-develop-team.vercel.app',
+      ]) {
+        expect(build(appEnv: 'development', url: u).isProd, isFalse, reason: u);
       }
     });
     test('本番ホスト以外の dev は通す', () {
