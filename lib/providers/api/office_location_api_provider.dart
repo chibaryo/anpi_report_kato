@@ -16,31 +16,30 @@ class NeonOfficeLocation {
 }
 
 /// `GET /api/app/masters/branches` から支社一覧を読む（無効も含める）。
-Future<List<NeonOfficeLocation>> fetchOfficeLocations(AppApiClient client) {
-  // TODO(DV-17): 未実装
-  throw UnimplementedError('DV-17');
+Future<List<NeonOfficeLocation>> fetchOfficeLocations(AppApiClient client) async {
+  final response = await client.getJson('/api/app/masters/branches');
+  final items = response['items'];
+  if (items is! List) return const [];
+  final result = <NeonOfficeLocation>[];
+  for (final item in items) {
+    if (item is! Map) continue;
+    final id = item['id'];
+    final name = item['name'];
+    if (id is! num || name is! String || name.isEmpty) continue;
+    result.add(NeonOfficeLocation(
+      id: id.toInt().toString(),
+      displayName: name,
+      sortNumber: int.tryParse(item['sortNumber']?.toString() ?? '') ?? 0,
+    ));
+  }
+  return result;
 }
 
 final neonOfficeLocationsProvider =
     FutureProvider.autoDispose<List<NeonOfficeLocation>>((ref) async {
-  if (!SessionRepository.isNeonDataEnabled) {
-    return const [];
-  }
   final session = await SessionRepository().readStoredSession();
   if (session == null) {
     return const [];
   }
-  final client = AppApiClient(bearerToken: session.bearerToken);
-  final response = await client.getJson('/api/app/office-locations');
-  final items = response['officeLocations'];
-  if (items is! List) {
-    return const [];
-  }
-  return items.whereType<Map>().map((item) {
-    return NeonOfficeLocation(
-      id: item['id']?.toString() ?? '',
-      displayName: item['displayName']?.toString() ?? item['name']?.toString() ?? '',
-      sortNumber: int.tryParse(item['sortNumber']?.toString() ?? '') ?? 0,
-    );
-  }).toList();
+  return fetchOfficeLocations(AppApiClient(bearerToken: session.bearerToken));
 });
