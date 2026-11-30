@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:anpi_report_flutter/repository/local/secure_storage_options.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -64,7 +65,7 @@ class UserAdminScreen extends HookConsumerWidget {
     final tFieldEmailController = useTextEditingController();
     final tFieldPasswordController = useTextEditingController();
     final formKey = useMemoized(() => GlobalKey<FormBuilderState>());
-    const storage = FlutterSecureStorage();
+    const storage = FlutterSecureStorage(aOptions: kSecureStorageAndroidOptions);
 
     useEffect(() {
       Future.microtask(() {

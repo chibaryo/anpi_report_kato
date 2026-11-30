@@ -6,6 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:anpi_report_flutter/repository/local/secure_storage_options.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 import '../../config/app_env.dart';
@@ -48,7 +49,7 @@ class TopicSelectScreen extends HookConsumerWidget {
     final serverTopics = useState<List<ServerTopic>?>(null);
     final loadFailed = useState(false);
     final reloadCount = useState(0);
-    const storage = FlutterSecureStorage();
+    const storage = FlutterSecureStorage(aOptions: kSecureStorageAndroidOptions);
     final meApi = MeApiRepository();
 
     final company = AppEnv.current.flavor?.company ?? katosanshoConfig;

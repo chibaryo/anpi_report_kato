@@ -1,13 +1,14 @@
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:anpi_report_flutter/repository/local/secure_storage_options.dart';
 
 const _migrationFlagKey = 'secure_storage_password_stripped_v1';
 
 class SecureStorageMigration {
   SecureStorageMigration({
     FlutterSecureStorage? storage,
-  }) : _storage = storage ?? const FlutterSecureStorage();
+  }) : _storage = storage ?? const FlutterSecureStorage(aOptions: kSecureStorageAndroidOptions);
 
   final FlutterSecureStorage _storage;
 

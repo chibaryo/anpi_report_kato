@@ -62,7 +62,7 @@ dependencies:
   badges: ^3.1.2
   flutter_launcher_icons: ^0.14.3
   app_settings: ^9.1.0
-  flutter_secure_storage: ^9.2.4
+  flutter_secure_storage: ^10.0.0
   auto_route: ^10.3.0 # ^9.3.0+1 # ^8.3.0
   webview_flutter: ^4.14.1
   firestore_cache: ^2.16.4

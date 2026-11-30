@@ -20,6 +20,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'firebase/options_selector.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:anpi_report_flutter/repository/local/secure_storage_options.dart';
 import 'package:logger/logger.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -27,7 +28,7 @@ import 'package:path_provider/path_provider.dart';
 import 'router/app_router.dart';
 final Logger logger = Logger();
 
-const secureStorage = FlutterSecureStorage();
+const secureStorage = FlutterSecureStorage(aOptions: kSecureStorageAndroidOptions);
 final notiIdProvider = StateProvider<String?>((ref) => null);
 
 @pragma('vm:entry-point')

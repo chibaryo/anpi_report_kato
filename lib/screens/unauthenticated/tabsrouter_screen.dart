@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_app_badger/flutter_app_badger.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:anpi_report_flutter/repository/local/secure_storage_options.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 //import 'package:badges/badges.dart' as badges; // Import the badges package
 
@@ -16,7 +17,7 @@ import '../../providers/firebaseauth/auth_provider.dart';
 import '../../providers/firestore/notification/combined_notification_notifier.dart';
 import '../../repository/betterauth/session_repository.dart';
 
-const secureStorage = FlutterSecureStorage();
+const secureStorage = FlutterSecureStorage(aOptions: kSecureStorageAndroidOptions);
 
 @RoutePage()
 class TabsRouterScreen extends HookConsumerWidget {

@@ -14,6 +14,7 @@ import '../../config/app_env.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:anpi_report_flutter/repository/local/secure_storage_options.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import '../../entity/userattr/department.dart';
@@ -36,7 +37,7 @@ class SignupScreen extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    const storage = FlutterSecureStorage();
+    const storage = FlutterSecureStorage(aOptions: kSecureStorageAndroidOptions);
     final formKey = useMemoized(() => GlobalKey<FormBuilderState>());
     final AuthService authService = AuthService();
     final neonEnabled = SessionRepository.isNeonDataEnabled;

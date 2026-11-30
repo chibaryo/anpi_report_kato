@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:anpi_report_flutter/repository/local/secure_storage_options.dart';
 
 import '../../config/app_env.dart';
 import '../api/app_api_client.dart';
@@ -53,7 +54,7 @@ class SessionRepository {
     FlutterSecureStorage? storage,
     AppApiClient? apiClient,
     Future<DeviceIdentity> Function()? deviceIdentity,
-  })  : _storage = storage ?? const FlutterSecureStorage(),
+  })  : _storage = storage ?? const FlutterSecureStorage(aOptions: kSecureStorageAndroidOptions),
         _apiClient = apiClient ?? AppApiClient(),
         _deviceIdentity = deviceIdentity ?? currentDeviceIdentity;
 

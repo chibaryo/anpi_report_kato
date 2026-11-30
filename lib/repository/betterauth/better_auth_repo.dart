@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:anpi_report_flutter/repository/local/secure_storage_options.dart';
 import 'package:http/http.dart' as http;
 
 import '../../config/app_env.dart';
@@ -14,7 +15,7 @@ class BetterAuthRepository {
     FlutterSecureStorage? storage,
     FirebaseAuth? firebaseAuth,
     http.Client? httpClient,
-  })  : _storage = storage ?? const FlutterSecureStorage(),
+  })  : _storage = storage ?? const FlutterSecureStorage(aOptions: kSecureStorageAndroidOptions),
         _firebaseAuth = firebaseAuth ?? FirebaseAuth.instance,
         _httpClient = httpClient ?? http.Client();
 
