@@ -94,6 +94,11 @@ class AppEnv {
       throw const AppEnvException('flavor が無いビルドは COMPANY_ID=katosansho だけ使えます');
     }
 
+    // Firestore の経路は廃止済み。Neon（API）が必須（値はメッセージに出さない）
+    if (!_parseBool(enableNeonDataApi)) {
+      throw const AppEnvException('ENABLE_NEON_DATA_API は true が必須です');
+    }
+
     _validateBaseUrl(apiBaseUrl, environment);
     if (environment == AppEnvironment.dev) {
       _rejectProdHostInDev(apiBaseUrl);
@@ -103,7 +108,7 @@ class AppEnv {
       environment: environment,
       apiBaseUrl: apiBaseUrl,
       companyAuthCode: companyAuthCode,
-      enableNeonDataApi: _parseBool(enableNeonDataApi),
+      enableNeonDataApi: true,
       enableBetterAuthBridge: _parseBool(enableBetterAuthBridge),
       fcmVapidKey: fcmVapidKey,
       flavor: parsedFlavor,
