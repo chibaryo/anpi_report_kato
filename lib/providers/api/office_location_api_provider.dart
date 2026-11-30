@@ -15,6 +15,12 @@ class NeonOfficeLocation {
   final int sortNumber;
 }
 
+/// `GET /api/app/masters/branches` から支社一覧を読む（無効も含める）。
+Future<List<NeonOfficeLocation>> fetchOfficeLocations(AppApiClient client) {
+  // TODO(DV-17): 未実装
+  throw UnimplementedError('DV-17');
+}
+
 final neonOfficeLocationsProvider =
     FutureProvider.autoDispose<List<NeonOfficeLocation>>((ref) async {
   if (!SessionRepository.isNeonDataEnabled) {
