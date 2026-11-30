@@ -9,6 +9,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../../config/app_env.dart';
+import 'push_message_policy.dart';
 
 //final pushNotifications = PushNotificationService();
 final String fcmVapidKey = AppEnv.current.fcmVapidKey;
@@ -74,6 +75,7 @@ class PushNotificationService {
     debugPrint("notificationId: ${notificationPayload["notificationId"].toString()}");
 
     NotificationRefreshBus.request();
+    if (notificationPayload['type'] == notiDeletedType) return;
     debugPrint("Navigate to PostEnquetePage...");
     navigateToPostEnquete(_instance.appRouter, notiId.toString());
   }
@@ -112,41 +114,44 @@ class PushNotificationService {
     RemoteMessage? initialMessage = await messaging.getInitialMessage();
     if (initialMessage != null) {
       NotificationRefreshBus.request();
+      if (isNotiDeleted(initialMessage.data)) return;
       navigateToPostEnquete(appRouter, initialMessage.data['notificationId'].toString());
     }
 
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       debugPrint("### opened a message ###");
       NotificationRefreshBus.request();
+      if (isNotiDeleted(message.data)) return;
       final receivedNotiId = message.data['notificationId'];
       navigateToPostEnquete(appRouter, receivedNotiId.toString());
     });
 
     FirebaseMessaging.onMessage.listen((message) {
-      NotificationRefreshBus.request();
       final notification = message.notification;
       final android = message.notification?.android;
       final messageData = message.data;
 
-      if (notification != null && android != null) {
-        flutterLocalNotificationsPlugin.show(
-          notification.hashCode,
-          notification.title,
-          notification.body,
-          NotificationDetails(
-            android: AndroidNotificationDetails(
-              channel.id,
-              channel.name,
-              channelDescription: channel.description,
-              icon: '@mipmap/ic_launcher',
+      handleForegroundData(
+        messageData,
+        showable: notification != null && android != null,
+        refresh: NotificationRefreshBus.request,
+        show: () {
+          flutterLocalNotificationsPlugin.show(
+            notification.hashCode,
+            notification!.title,
+            notification.body,
+            NotificationDetails(
+              android: AndroidNotificationDetails(
+                channel.id,
+                channel.name,
+                channelDescription: channel.description,
+                icon: '@mipmap/ic_launcher',
+              ),
             ),
-          ),
-          payload: jsonEncode(messageData),
-        );
-      } else if (notification != null && android == null) {
-        // in iOS foreground
-        debugPrint("iOS foreground message ...");
-      }
+            payload: jsonEncode(messageData),
+          );
+        },
+      );
     });
   }
 

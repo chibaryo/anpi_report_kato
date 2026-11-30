@@ -38,6 +38,9 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     options: currentFirebaseOptions(),
   );
 
+  // 削除通知（データだけ）は何も表示せず、バッジも増やさない
+  if (message.data['type'] == 'noti_deleted') return;
+
   String logMessage = "Hnaddling a background message: ${message.toString()}";
   logger.i(logMessage);
 
